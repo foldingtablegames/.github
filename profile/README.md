@@ -1,5 +1,3 @@
-# Folding Table Games
-
 ![img](./assets/brand/banners/readme-header-dark.png)
 
 Classic card games in the browser, alone against the computer or online with
