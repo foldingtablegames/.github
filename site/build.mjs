@@ -231,11 +231,17 @@ function buildHome(games) {
   const families = new Map(homeGroups.map(([name, fs]) => [name, games.filter((g) => fs.includes(g.family))]));
   const fams = homeGroups.map(([name]) => name);
 
+  // Names for the rotating headline, Hearts first (also the no-JavaScript text).
+  const rotation = ['Hearts', ...games.map((g) => g.title).filter((t) => t !== 'Hearts')].map((t) => t.replace(/'/g, '’'));
+
   const body = `
 <section class="hero">
   <div class="hero-mark" aria-hidden="true">${mark()}</div>
   <div class="wrap grid">
-    <h1 class="hero-title">Card games for the folding <em>table</em>.</h1>
+    <h1 class="hero-title" aria-label="Let’s play a round of cards.">
+      <span aria-hidden="true">Let’s play a round&nbsp;of</span>
+      <span class="flip" aria-hidden="true" data-games="${esc(JSON.stringify(rotation))}"><span class="flip-face">${esc(rotation[0])}<span class="flip-dot">.</span></span></span>
+    </h1>
     <div class="hero-meta">
       <div class="col"><strong>Alone or with friends</strong><p>Play against the computer, or share a five-letter code and deal in up to nine people.</p></div>
       <div class="col"><strong>No accounts, no downloads</strong><p>It runs in your browser. Pick a name only if you want to be on the leaderboards.</p></div>
@@ -274,7 +280,8 @@ function buildHome(games) {
       <div class="principle"><h3>Host it yourself</h3><p>One Docker Compose file runs the room server and the web app on your own machine.</p></div>
     </div>
   </div>
-</section>`;
+</section>
+<script src="assets/flip.js" defer></script>`;
   emit('index.html', layout({ file: 'index.html', body }));
 }
 
