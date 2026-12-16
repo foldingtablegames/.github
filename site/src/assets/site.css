@@ -82,10 +82,20 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 600; letter-spacing: 
 .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--ink); }
 .hero .grid { min-height: min(86vh, 860px); padding-top: clamp(40px, 7vw, 96px); padding-bottom: clamp(32px, 5vw, 64px); align-content: space-between; row-gap: 48px; }
 .hero-title {
-  grid-column: 1 / span 9; position: relative; z-index: 1;
-  font-size: clamp(56px, 11.2vw, 176px); line-height: 0.88; letter-spacing: -0.045em;
+  grid-column: 1 / -1; position: relative; z-index: 1;
+  font-size: clamp(44px, 9.4vw, 148px); line-height: 0.92; letter-spacing: -0.045em;
 }
-.hero-title em { font-style: normal; color: var(--red); }
+.hero-title > span:first-child { display: block; max-width: 7.2em; }
+
+/* The rotating game name. Each name flips over like a card. */
+.flip { position: relative; display: inline-block; white-space: nowrap; color: var(--red); }
+.flip-face { display: inline-block; transform-origin: 50% 55%; backface-visibility: hidden; will-change: transform; }
+.flip-dot { color: var(--ink); }
+.flip-face.out { animation: flip-out 0.32s cubic-bezier(.5, 0, .9, .4) forwards; }
+.flip-face.in { position: absolute; left: 0; top: 0; animation: flip-in 0.5s 0.32s cubic-bezier(.15, .6, .35, 1.2) both; }
+@keyframes flip-out { from { transform: perspective(5em) rotateX(0); } to { transform: perspective(5em) rotateX(90deg); opacity: 0; } }
+@keyframes flip-in { from { transform: perspective(5em) rotateX(-90deg); opacity: 0; } to { transform: perspective(5em) rotateX(0); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .flip-face.in, .flip-face.out { animation: none; } }
 .hero-mark { position: absolute; right: calc(-1 * clamp(60px, 9vw, 160px)); top: clamp(56px, 8vw, 120px); width: clamp(300px, 42vw, 680px); z-index: 0; }
 .hero-meta { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: end; row-gap: 28px; position: relative; z-index: 1; }
 .hero-meta .col { grid-column: span 3; font-size: 15px; line-height: 1.4; }
