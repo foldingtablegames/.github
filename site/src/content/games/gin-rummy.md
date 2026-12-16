@@ -9,7 +9,7 @@ order: 115
 ## Aim
 Arrange your hand into melds and catch your opponent with more **deadwood** (unmatched cards) than you.
 
-Gin Rummy currently runs as its own app inside Folding Table. Online play for it is planned.
+Gin Rummy has its own screens inside Folding Table for now. Online play for it is planned.
 
 ## Melds
 Sets of three or four of a rank, and runs of three or more in one suit.

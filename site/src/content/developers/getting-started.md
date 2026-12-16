@@ -8,10 +8,8 @@ order: 20
 - Git.
 
 ## Clone
-The Gin Rummy game is a submodule, so clone recursively:
-
 ```sh
-git clone --recurse-submodules https://github.com/foldingtablegames/cards.git
+git clone https://github.com/foldingtablegames/cards.git
 cd cards
 ```
 
@@ -19,6 +17,7 @@ cd cards
 ```sh
 (cd packages/cardhouse_core  && dart pub get && dart test)
 (cd packages/cardhouse_games && dart pub get && dart test)
+(cd packages/gin_rummy       && flutter pub get && flutter test)
 (cd server && dart pub get && dart test)
 ```
 

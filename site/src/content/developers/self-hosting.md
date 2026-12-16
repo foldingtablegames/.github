@@ -11,7 +11,7 @@ One container runs the game server and serves the web app; [Caddy](https://caddy
 3. On the machine, with Docker and Compose v2:
 
 ```sh
-git clone --recurse-submodules https://github.com/foldingtablegames/cards.git
+git clone https://github.com/foldingtablegames/cards.git
 cd cards/deploy
 cp .env.example .env   # then set CARDHOUSE_DOMAIN
 docker compose up -d --build
@@ -19,7 +19,7 @@ docker compose up -d --build
 
 4. Open `https://cards.example.com`. `https://cards.example.com/api/health` should answer `{"ok":true,...}`.
 
-Update with `git pull --recurse-submodules && docker compose up -d --build`.
+Update with `git pull && docker compose up -d --build`.
 
 ## Without opening ports
 If you'd rather not forward ports, skip Caddy and let a tunnel (Cloudflare Tunnel or Tailscale Funnel) provide HTTPS:

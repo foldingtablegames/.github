@@ -6,9 +6,9 @@ order: 10
 Folding Table is a Dart and Flutter monorepo, [foldingtablegames/cards](https://github.com/foldingtablegames/cards).
 
 ```
-gin-rummy/                 Gin Rummy (git submodule, developed separately)
 packages/cardhouse_core/   Shared deck, CardGame interface, TableView, bots
 packages/cardhouse_games/  Rules engines + computer players for each game
+packages/gin_rummy/        Gin Rummy: its own engine, computer players and screens
 server/                    Room server: tables, quick match, names, ratings
 app/                       Flutter app (web first): lobby and shared table
 deploy/                    Docker Compose + Caddy for self-hosting
