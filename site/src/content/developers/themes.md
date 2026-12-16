@@ -28,7 +28,7 @@ The settings screen is `app/lib/ui/appearance_screen.dart`.
 | --- | --- | --- |
 | `folding-table` | Deck (default) | Chalk faces with Inter Tight indexes, standard red and black suits, Table Red back with a fine hatch |
 | `folding-table-logo` | Deck | The same faces, with the Folding Table mark and wordmark on an Ink back |
-| `classic` | Deck | Traditional pip layouts, framed court letters, ink lattice back |
+| `classic` | Deck | Traditional pip layouts, framed court letters, ink lattice back with a small one-colour mark in two opposite corners (`PatternBack.cornerMark`) |
 | `large-print` | Deck | Oversized rank and suit for small screens |
 | `felt` | Table (default) | Felt green, chalk text, Table Red highlights, Ink buttons |
 | `paper` | Table | Light, in Paper and Stone, with shape avatars |
