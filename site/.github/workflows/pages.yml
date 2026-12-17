@@ -1,17 +1,15 @@
-name: Deploy website to GitHub Pages
+# The Folding Table Games site moved to the organization's apex site,
+# served by foldingtablegames/.github from the `site` submodule. This
+# repository's Pages copy (this /website/ path) is retired: it serves a
+# path-preserving redirect so old links keep working.
+#
+# See redirect/index.html and redirect/404.html.
+name: Redirect the retired /website/ Pages site
 
 on:
   push:
     branches: [main]
-  pull_request:
   workflow_dispatch:
-  # The license and credits pages are rendered from the cards repository.
-  # Rebuild weekly so they stay current, or trigger a "cards-updated"
-  # repository_dispatch event from that repository's workflow.
-  schedule:
-    - cron: "17 6 * * 1"
-  repository_dispatch:
-    types: [cards-updated]
 
 permissions:
   contents: read
@@ -27,40 +25,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-
-      - name: Check out the games repository (for LICENSE.md and CREDITS.md)
-        uses: actions/checkout@v7
-        with:
-          repository: foldingtablegames/cards
-          path: _cards
-          sparse-checkout: |
-            LICENSE.md
-            CREDITS.md
-          sparse-checkout-cone-mode: false
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-
-      - id: pages
-        if: github.event_name != 'pull_request'
-        uses: actions/configure-pages@v6
-
-      - name: Build
-        run: |
-          npm ci
-          node build.mjs --cards _cards
-        env:
-          SITE_URL: ${{ steps.pages.outputs.base_url }}
-          PLAY_URL: ${{ vars.PLAY_URL }}
-
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: _site
+          path: redirect
 
   deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:

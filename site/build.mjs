@@ -6,7 +6,8 @@
 // the developer docs). The license and credits pages are rendered from
 // LICENSE.md and CREDITS.md in the cards repository, so they always match the
 // code. Every link is relative, so the site works at any base path
-// (foldingtablegames.github.io/website/, or a custom domain).
+// (the organization site foldingtablegames.github.io, served from the
+// foldingtablegames/.github repository, or a custom domain).
 
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
