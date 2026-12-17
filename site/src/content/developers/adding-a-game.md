@@ -58,6 +58,8 @@ Add a `GameDefinition` to `gameRegistry` in `registry.dart`, and set the game's 
 
 The playout tests pick it up automatically, and the server can host it online straight away.
 
+Games with house rules (Gin Rummy) also set `configure`, which builds a game from a JSON `options` map, and `describeOptions`, which names the rules that differ from standard. The app sends the host's options when it creates a table, the server keeps them on the room, and rated tables always play standard rules.
+
 ## Special layouts
 Most games need no UI code. Games with special layouts get their own widget, picked by a flag in `view.extra`: Solitaire games are drawn by `app/lib/ui/solitaire_board.dart` (`extra['solitaire']`), and Cribbage's pegging board by `app/lib/ui/peg_board.dart` (`extra['pegBoard']`).
 

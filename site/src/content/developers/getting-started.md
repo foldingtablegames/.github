@@ -17,7 +17,7 @@ cd cards
 ```sh
 (cd packages/cardhouse_core  && dart pub get && dart test)
 (cd packages/cardhouse_games && dart pub get && dart test)
-(cd packages/gin_rummy       && flutter pub get && flutter test)
+(cd packages/gin_rummy       && dart pub get && dart test)
 (cd server && dart pub get && dart test)
 ```
 
