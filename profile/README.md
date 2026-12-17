@@ -24,11 +24,11 @@ table today, from Bridge to Go Fish.
 
 | Link | What it is |
 | --- | --- |
-| [foldingtablegames.github.io/website](https://foldingtablegames.github.io/website) | The project home page |
+| [foldingtablegames.github.io](https://foldingtablegames.github.io) | The project home page |
 | [foldingtablegames.github.io/cards](https://foldingtablegames.github.io/cards/) | Play Folding Table in your browser |
-| [Player guide](https://foldingtablegames.github.io/website/guide/index.html) | Getting started, playing online, names and ratings |
-| [Games](https://foldingtablegames.github.io/website/games/index.html) | How every game is dealt, played and scored |
-| [Developer docs](https://foldingtablegames.github.io/website/developers/index.html) | Architecture, the `CardGame` interface, the server API, self-hosting |
+| [Player guide](https://foldingtablegames.github.io/guide/index.html) | Getting started, playing online, names and ratings |
+| [Games](https://foldingtablegames.github.io/games/index.html) | How every game is dealt, played and scored |
+| [Developer docs](https://foldingtablegames.github.io/developers/index.html) | Architecture, the `CardGame` interface, the server API, self-hosting |
 
 ## Repositories
 

@@ -1,0 +1,78 @@
+# Publishes the Folding Table Games site to GitHub Pages from the org's
+# `.github` repository.
+#
+# The site source lives in the `site` submodule (foldingtablegames/website);
+# its build produces the public HTML in `site/_site`, which is what Pages
+# serves. The submodule is updated to the website repo's latest main commit
+# on every run, so deploys made here track that repository.
+#
+# Runs on pushes here, a daily schedule (the license and credits pages are
+# re-rendered from the cards repository, so they can go stale), and manually.
+name: Deploy the Folding Table Games site
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/deploy.yml', 'site', 'profile']
+  schedule:
+    - cron: "23 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Update the site submodule to the latest commit
+        run: git submodule update --init --remote --recursive site
+
+      - name: Check out the games repository (LICENSE.md and CREDITS.md)
+        uses: actions/checkout@v7
+        with:
+          repository: foldingtablegames/cards
+          path: _cards
+          sparse-checkout: |
+            LICENSE.md
+            CREDITS.md
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Build the site from the submodule
+        run: |
+          cd site
+          npm ci
+          node build.mjs --cards ../_cards
+        env:
+          # Serves from the org apex: the canonical/OG URLs and absolute
+          # links should not carry a /website/ prefix.
+          SITE_URL: https://foldingtablegames.github.io
+          PLAY_URL: https://foldingtablegames.github.io/cards/
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/_site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
