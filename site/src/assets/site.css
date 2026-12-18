@@ -61,10 +61,63 @@ a:hover { color: var(--ink); text-decoration-line: underline; text-decoration-co
 .brand:hover { color: var(--ink); text-decoration: none; }
 .nav { grid-column: 5 / -1; display: flex; gap: 6px 28px; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; font-size: 15px; }
 .nav a { text-decoration: none; padding: 2px 0; border-bottom: 2px solid transparent; }
-.nav a[aria-current="page"], .nav a.active { border-bottom-color: var(--red); }
 .nav a.play { background: var(--red); color: var(--chalk); padding: 6px 14px; border: 0; font-weight: 500; }
 .nav a.play:hover { background: var(--ink); color: var(--paper); text-decoration: none; outline: 1px solid var(--red); outline-offset: 2px; }
-.nav a.active:hover { text-decoration: none; }
+
+/* Main menu entries. The current section keeps its red rule underneath; on
+   hover (or keyboard focus, or an open sub-menu) a pair of Table Red brackets
+   slides out from the label: [ Games ]. They sit outside the label, so
+   nothing shifts. */
+.nav .top {
+  position: relative; display: inline-flex; align-items: baseline;
+  font: inherit; color: inherit; background: none; border: 0; border-bottom: 2px solid transparent;
+  padding: 2px 0; margin: 0; cursor: pointer; text-decoration: none;
+}
+.nav .top.active, .nav .menu.active > .top { border-bottom-color: var(--red); }
+.nav .top:hover { color: var(--ink); text-decoration: none; }
+.nav .top::before, .nav .top::after {
+  position: absolute; top: 2px; color: var(--red); font-weight: 400; pointer-events: none;
+  opacity: 0; transition: opacity .16s ease, transform .24s cubic-bezier(.2, .8, .2, 1);
+}
+.nav .top::before { content: "["; left: -0.62em; transform: translateX(0.4em); }
+.nav .top::after { content: "]"; right: -0.62em; transform: translateX(-0.4em); }
+.nav .top:hover::before, .nav .top:hover::after,
+.nav .top:focus-visible::before, .nav .top:focus-visible::after,
+.nav .menu-toggle[aria-expanded="true"]::before, .nav .menu-toggle[aria-expanded="true"]::after { opacity: 1; transform: none; }
+@media (hover: hover) {
+  .nav .menu:hover > .top::before, .nav .menu:hover > .top::after { opacity: 1; transform: none; }
+}
+/* The entry for the page you're on (or the section it's in) keeps its
+   underline and takes no brackets. */
+.nav .top.active::before, .nav .top.active::after,
+.nav .menu.active > .top::before, .nav .menu.active > .top::after { content: none; }
+/* Privacy is Table Red at rest and Ink on hover. */
+.nav .top.privacy { color: var(--red); }
+.nav .top.privacy:hover, .nav .top.privacy:focus-visible { color: var(--ink); }
+.nav .top.privacy.active:hover { color: var(--red); }
+
+/* About: a sub-menu that opens on hover, on keyboard focus, and on click or
+   tap (nav.js keeps aria-expanded in step). */
+.nav .menu { position: relative; }
+.nav .caret { display: inline-block; width: 9px; height: 6px; margin-left: 6px; align-self: center; transition: transform .2s ease; }
+.nav .caret svg { width: 9px; height: 6px; }
+.nav .menu-toggle[aria-expanded="true"] .caret { transform: rotate(180deg); }
+.submenu {
+  position: absolute; z-index: 20; top: calc(100% + 10px); left: -14px; min-width: 176px;
+  margin: 0; padding: 8px 0; list-style: none; background: var(--chalk); border: 1px solid var(--ink);
+  visibility: hidden; opacity: 0; transform: translateY(-4px);
+  transition: opacity .16s ease, transform .2s ease, visibility 0s linear .2s;
+}
+/* Keeps the pointer inside the menu while it crosses the gap. */
+.submenu::before { content: ""; position: absolute; left: -1px; right: -1px; top: -12px; height: 12px; }
+.submenu a { display: block; padding: 6px 14px; border: 0; white-space: nowrap; }
+.submenu a:hover { text-decoration-line: underline; }
+.submenu a[aria-current="page"] { box-shadow: inset 2px 0 0 var(--red); font-weight: 500; }
+.nav .menu-toggle[aria-expanded="true"] + .submenu,
+.nav:not(.js) .menu:focus-within > .submenu { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+@media (hover: hover) {
+  .nav .menu:hover > .submenu { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+}
 
 /* ---- Type ---- */
 h1, h2, h3, h4 { font-family: var(--display); font-weight: 600; letter-spacing: -0.02em; margin: 0; }
@@ -252,7 +305,7 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 600; letter-spacing: 
 @media (max-width: 820px) {
   body { font-size: 16px; }
   .brand, .nav { grid-column: 1 / -1; }
-  .nav { justify-content: flex-start; gap: 4px 20px; }
+  .nav { justify-content: flex-start; gap: 4px 22px; }
   .hero-title { grid-column: 1 / -1; }
   .hero .grid { min-height: 0; }
   .hero-mark { position: relative; top: 0; right: 0; width: 72%; margin: 0 -18% 0 auto; padding-top: 32px; order: 2; }
