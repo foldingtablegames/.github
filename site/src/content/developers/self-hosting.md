@@ -30,8 +30,15 @@ docker compose -f compose.tunnel.yaml up -d --build
 
 Point the tunnel at `http://localhost:8080`. Both pass WebSockets through. The two setups use separate data volumes, so pick one.
 
-## Connecting the GitHub Pages build
-The Pages build is single-player until it knows where the server is. In the repository's **Settings → Secrets and variables → Actions → Variables**, add `CARDHOUSE_SERVER` = `https://cards.example.com` and re-run the Pages workflow.
+## The web app
+
+The image serves the built web app itself, so the one address is all
+players need — there is no separate static site to host. To point the app
+at a server other than its own origin (for example when developing the app
+locally), build it with
+`--dart-define=CARDHOUSE_SERVER=https://your-server.example.com`; the
+server allows requests from other origins. On a CapRover server, see
+[Deploying with CapRover](https://docs.foldingtable.cards/caprover.html).
 
 ## Backups
 Usernames, ratings and high scores live in one file in the `cardhouse-data` volume:

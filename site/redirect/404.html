@@ -7,11 +7,11 @@
 // The /website/ copy of the Folding Table Games site is retired; every old
 // path maps 1:1 onto the org site at the apex, so redirect there.
 (function () {
-  var target = 'https://foldingtablegames.github.io/' +
+  var target = 'https://foldingtable.games/' +
     location.pathname.replace(/^\/website\/?/, '') + location.search + location.hash;
   var link = document.createElement('a');
   link.href = target;
-  link.textContent = 'foldingtablegames.github.io' + location.pathname.replace(/^\/website/, '');
+  link.textContent = 'foldingtable.games' + location.pathname.replace(/^\/website/, '');
   document.body.style.cssText = 'margin:0;background:#F1EEE7;color:#1F1E1C;font:17px/1.55 "Helvetica Neue",Arial,sans-serif;display:grid;place-items:center;min-height:100vh';
   document.body.textContent = 'This page has moved to ';
   document.body.appendChild(link);

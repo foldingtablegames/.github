@@ -8,6 +8,7 @@ Folding Table is a Dart and Flutter monorepo, [foldingtablegames/cards](https://
 ```
 packages/cardhouse_core/   Shared deck, CardGame interface, TableView, bots
 packages/cardhouse_games/  Rules engines + computer players for each game
+packages/cardhouse_ui/     Theme system (decks, tables, avatars) + card widgets
 packages/gin_rummy/        Gin Rummy's rules engine and computer players (used by cardhouse_games)
 server/                    Room server: tables, quick match, names, ratings
 app/                       Flutter app (web first): lobby and shared table
@@ -27,7 +28,7 @@ Each game implements `CardGame` (`packages/cardhouse_core/lib/src/game.dart`):
 Because of that, the same engine runs on your device against computer players and on the server for online tables, and one table screen draws every game. Computer players only ever see a `TableView`, so they can't peek at hidden cards.
 
 ## Shared assets
-Every game uses the same 52-card deck (`Card`, with ids and codes compatible with Gin Rummy's engine) and the same card widgets (`app/lib/ui/cards.dart`), drawn in the player's chosen [theme](themes.html).
+Every game uses the same 52-card deck (`Card`, with ids and codes compatible with Gin Rummy's engine) and the same card widgets (`packages/cardhouse_ui/lib/cards.dart`), drawn in the player's chosen [theme](themes.html).
 
 ## Families of games
 Games that share mechanics share a base class:

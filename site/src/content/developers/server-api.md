@@ -3,7 +3,7 @@ title: Server API
 summary: The JSON endpoints and WebSocket messages the room server speaks.
 order: 40
 ---
-The room server is a Dart [shelf](https://pub.dev/packages/shelf) app. All responses are JSON and allow requests from any origin, so a web app hosted elsewhere (such as GitHub Pages) can use it.
+The room server is a Dart [shelf](https://pub.dev/packages/shelf) app. All responses are JSON and allow requests from any origin, so a web app hosted elsewhere can use it.
 
 ## HTTP
 | Method | Path | Returns |
