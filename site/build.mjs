@@ -248,8 +248,8 @@ function buildHome(games) {
       <span class="flip" aria-hidden="true" data-games="${esc(JSON.stringify(rotation))}"><span class="flip-face">${esc(rotation[0])}<span class="flip-dot">.</span></span></span>
     </h1>
     <div class="hero-meta">
-      <div class="col"><strong>Alone or with friends</strong><p>Play against the computer, or share a five-letter code and deal in up to nine people.</p></div>
-      <div class="col"><strong>No account needed, no downloads</strong><p>It runs in your browser. Pick a name only if you want to be on the leaderboards. An optional account keeps it on every device, and your details are <a href="privacy.html">never shared or sold</a>.</p></div>
+      <div class="col"><strong>Alone or with friends</strong><p>Play the computer, or share a five-letter code and deal in up to nine friends.</p></div>
+      <div class="col"><strong>No account needed, no downloads</strong><p>It runs in your browser, and your details are <a href="privacy.html">never shared or sold</a>.</p></div>
       <div class="col"><strong>Free software</strong><p>Every rule, bot and server is open source under the GNU GPL.</p></div>
       <div class="cta"><a class="btn" href="${esc(config.playUrl)}">Play now ${arrow}</a></div>
     </div>
