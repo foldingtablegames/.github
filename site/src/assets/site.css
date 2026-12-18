@@ -26,7 +26,7 @@
   /* The back of a playing card: a fine diamond lattice with a small diamond
      at every other crossing, drawn in Paper at low opacity so it reads as
      texture on Ink (and on Table Red) without competing with the text. */
-  --card-back: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23F1EEE7' stroke-width='1'%3E%3Cpath d='M0 0L24 24M24 0L0 24' stroke-opacity='.07'/%3E%3Cpath d='M12 7.5L16.5 12L12 16.5L7.5 12Z' stroke-opacity='.09'/%3E%3C/g%3E%3C/svg%3E");
+  --card-back: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23F1EEE7' stroke-width='1'%3E%3Cpath d='M0 0L24 24M24 0L0 24' stroke-opacity='.045'/%3E%3Cpath d='M12 7.5L16.5 12L12 16.5L7.5 12Z' stroke-opacity='.06'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 *, *::before, *::after { box-sizing: border-box; }
