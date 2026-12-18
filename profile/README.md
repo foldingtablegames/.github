@@ -4,7 +4,7 @@ Classic card games in the browser, alone against the computer or online with
 friends. No accounts, no downloads: open the site and deal a hand. Claim a
 name only if you want to be on the leaderboards.
 
-**[Play now](https://foldingtablegames.github.io/cards/)** — 18 games on the
+**[Play now](https://foldingtable.cards/)** — 18 games on the
 table today, from Bridge to Go Fish.
 
 ## The app: Folding Table
@@ -24,11 +24,12 @@ table today, from Bridge to Go Fish.
 
 | Link | What it is |
 | --- | --- |
-| [foldingtablegames.github.io](https://foldingtablegames.github.io) | The project home page |
-| [foldingtablegames.github.io/cards](https://foldingtablegames.github.io/cards/) | Play Folding Table in your browser |
-| [Player guide](https://foldingtablegames.github.io/guide/index.html) | Getting started, playing online, names and ratings |
-| [Games](https://foldingtablegames.github.io/games/index.html) | How every game is dealt, played and scored |
-| [Developer docs](https://foldingtablegames.github.io/developers/index.html) | Architecture, the `CardGame` interface, the server API, self-hosting |
+| [foldingtable.games](https://foldingtable.games) | The project home page |
+| [foldingtable.cards](https://foldingtable.cards/) | Play Folding Table in your browser |
+| [docs.foldingtable.cards](https://docs.foldingtable.cards/) | Documentation: self-hosting and CapRover deployment |
+| [Player guide](https://foldingtable.games/guide/) | Getting started, playing online, names and ratings |
+| [Games](https://foldingtable.games/games/) | How every game is dealt, played and scored |
+| [Developer docs](https://foldingtable.games/developers/) | Architecture, the `CardGame` interface, the server API, self-hosting |
 
 ## Repositories
 

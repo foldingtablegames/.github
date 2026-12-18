@@ -58,10 +58,10 @@ jobs:
           npm ci
           node build.mjs --cards ../_cards
         env:
-          # Serves from the org apex: the canonical/OG URLs and absolute
-          # links should not carry a /website/ prefix.
-          SITE_URL: https://foldingtablegames.github.io
-          PLAY_URL: https://foldingtablegames.github.io/cards/
+          # The site is served at the custom domain foldingtable.games, so
+          # canonical/OG URLs use it; "Play now" goes to the app.
+          SITE_URL: https://foldingtable.games
+          PLAY_URL: https://foldingtable.cards/
 
       - uses: actions/upload-pages-artifact@v5
         with:
