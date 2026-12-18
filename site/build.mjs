@@ -109,14 +109,21 @@ const mark = (legs = '#1F1E1C', top = '#A9554A', label = '') =>
 // optical centre of the button label.
 const arrow = '<span class="arrow" aria-hidden="true"><svg viewBox="0 0 16 12"><path d="M0 6h14.5M9.5 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.75"/></svg></span>';
 
+// The small chevron after a menu entry that opens a sub-menu.
+const caret = '<span class="caret" aria-hidden="true"><svg viewBox="0 0 9 6"><path d="M.75 .9 4.5 4.6 8.25 .9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>';
+
 // ---------------------------------------------------------------- layout
 
+// Main menu. An entry with a list instead of a link opens a sub-menu; it reads
+// as the current section when any page under it is.
 const nav = [
   ['Games', 'games/index.html', 'games'],
   ['Guide', 'guide/index.html', 'guide'],
-  ['Developers', 'developers/index.html', 'developers'],
-  ['License', 'license.html', 'license'],
-  ['Credits', 'credits.html', 'credits'],
+  ['About', [
+    ['Developers', 'developers/index.html', 'developers'],
+    ['License', 'license.html', 'license'],
+    ['Credits', 'credits.html', 'credits'],
+  ]],
   ['Privacy', 'privacy.html', 'privacy'],
 ];
 
@@ -153,7 +160,17 @@ ${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n` : ''}<meta pro
   <div class="wrap grid">
     <a class="brand" href="${r('index.html')}">${mark('#1F1E1C', '#A9554A')}<span>Folding Table Games</span></a>
     <nav class="nav" aria-label="Main">
-      ${nav.map(([label, href, key]) => `<a href="${r(href)}"${section === key ? ' class="active" aria-current="page"' : ''}>${label}</a>`).join('\n      ')}
+      ${nav.map(([label, target, key]) => {
+        if (!Array.isArray(target)) {
+          const cls = ['top', key === 'privacy' && 'privacy', section === key && 'active'].filter(Boolean).join(' ');
+          return `<a class="${cls}" href="${r(target)}"${section === key ? ' aria-current="page"' : ''}>${label}</a>`;
+        }
+        const id = `menu-${label.toLowerCase()}`;
+        const here = target.some(([, , k]) => k === section);
+        return `<div class="menu${here ? ' active' : ''}"><button class="top menu-toggle" type="button" aria-expanded="false" aria-controls="${id}">${label}${caret}</button><ul class="submenu" id="${id}">${target
+          .map(([l, h, k]) => `<li><a href="${r(h)}"${section === k ? ' aria-current="page"' : ''}>${l}</a></li>`)
+          .join('')}</ul></div>`;
+      }).join('\n      ')}
       <a class="play" href="${esc(config.playUrl)}">Play now</a>
     </nav>
   </div>
@@ -171,6 +188,7 @@ ${body}
     <div class="f-legal"><span>Folding Table Games is free software, licensed under the GNU GPL v3.0 or later.</span><span>Set in Inter and Inter Tight.</span></div>
   </div>
 </footer>
+<script src="${r('assets/nav.js')}" defer></script>
 </body>
 </html>
 `;
@@ -428,7 +446,7 @@ function build404() {
     body: pageHead({ crumbs: `<a href="${base}">Home</a>`, title: 'Misdealt.', summary: 'That page isn\'t on the table.' }) +
       `<div class="doc"><div class="wrap grid"><div class="prose"><p><a class="btn" href="${base}">Back to the start ${arrow}</a></p></div></div></div>`,
   });
-  emit('404.html', html.replaceAll('href="assets/', `href="${base}assets/`).replace(/href="((?:games|guide|developers)\/[^"]*|license\.html|credits\.html|privacy\.html|index\.html)"/g, `href="${base}$1"`));
+  emit('404.html', html.replace(/(href|src)="assets\//g, `$1="${base}assets/`).replace(/href="((?:games|guide|developers)\/[^"]*|license\.html|credits\.html|privacy\.html|index\.html)"/g, `href="${base}$1"`));
 }
 
 // ---------------------------------------------------------------- main
