@@ -16,10 +16,10 @@ cd cards
 ## Test the engines and server
 ```sh
 (cd packages/cardhouse_core  && dart pub get && dart analyze --fatal-infos && dart test)
+(cd packages/gin_rummy       && dart pub get && dart analyze --fatal-infos && dart test)
 (cd packages/cardhouse_games && dart pub get && dart analyze --fatal-infos && dart test)
 (cd server && dart pub get && dart analyze --fatal-infos && dart test)
 (cd packages/cardhouse_ui && flutter pub get && flutter analyze && flutter test)
-(cd packages/gin_rummy     && flutter pub get && flutter analyze && flutter test)
 (cd app && flutter pub get && flutter analyze && flutter test)
 ```
 

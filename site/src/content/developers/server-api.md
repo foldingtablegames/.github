@@ -26,7 +26,7 @@ Connect to `/ws`. Every message is a JSON object with a type in `t`.
 | `t` | Fields | Meaning |
 | --- | --- | --- |
 | `hello` | `clientId`, `name?`, `token?` | Identify. A matching `clientId` retakes a seat after a reload |
-| `create` | `game`, `players?`, `rated?`, `botLevel?` | Create a table and sit at it as host |
+| `create` | `game`, `players?`, `rated?`, `botLevel?`, `options?` | Create a table and sit at it as host. `options` are house rules for games that have them (Gin Rummy: `GameRules.toJson()`); rated tables ignore them |
 | `join` | `code` | Join a table by its 5-letter code (as a spectator once started) |
 | `leave` | | Leave the current table |
 | `start` | | Host only: start, filling open seats with bots |
@@ -38,7 +38,7 @@ Connect to `/ws`. Every message is a JSON object with a type in `t`.
 | `t` | Meaning |
 | --- | --- |
 | `welcome` | Your `clientId`, `name`, and whether the name is claimed (`named`) |
-| `room` | The table: code, seats, host, whether started |
+| `room` | The table: code, seats, host, whether started, and `options` (house rules) if the host set any |
 | `view` | Your `TableView` as JSON, including your legal moves |
 | `queued` / `unqueued` | Quick match status |
 | `result` | Final placements and rating changes |
