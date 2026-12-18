@@ -36,7 +36,6 @@ const config = {
 
 // Games that are on the roadmap but not playable yet.
 const comingSoon = [
-  ['Blackjack', 'Banking'],
   ['Golf (6-card)', 'Matching'],
   ['Cheat', 'Shedding'],
   ['Deuces', 'Shedding'],
@@ -52,7 +51,7 @@ const homeGroups = [
   ['Trick-taking', ['Trick-taking']],
   ['Rummy', ['Rummy']],
   ['Family classics', ['Shedding', 'Fishing', 'Matching', 'Cribbage']],
-  ['Poker and patience', ['Poker', 'Solitaire']],
+  ['Poker and patience', ['Poker', 'Banking', 'Solitaire']],
 ];
 
 // ---------------------------------------------------------------- helpers
