@@ -15,6 +15,7 @@
   --stone: #D9D4CA;
   --graphite: #6E6B65;
   --red: #A9554A;
+  --red-light: #D9897D; /* Table Red lifted for use on Ink */
   --felt: #5A6B5F;
   --display: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
   --text: "Inter", "Helvetica Neue", Arial, sans-serif;
@@ -22,6 +23,10 @@
   --gutter: clamp(16px, 2.2vw, 32px);
   --margin: clamp(20px, 4vw, 64px);
   --max: 1440px;
+  /* The back of a playing card: a fine diamond lattice with a small diamond
+     at every other crossing, drawn in Paper at low opacity so it reads as
+     texture on Ink (and on Table Red) without competing with the text. */
+  --card-back: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23F1EEE7' stroke-width='1'%3E%3Cpath d='M0 0L24 24M24 0L0 24' stroke-opacity='.07'/%3E%3Cpath d='M12 7.5L16.5 12L12 16.5L7.5 12Z' stroke-opacity='.09'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -36,7 +41,8 @@ body {
 }
 img, svg { display: block; max-width: 100%; }
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
-a:hover { color: var(--red); }
+/* Links: on hover the text goes to Ink and takes a thin Table Red underline. */
+a:hover { color: var(--ink); text-decoration-line: underline; text-decoration-color: var(--red); text-decoration-thickness: 1px; }
 :focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
 
 .skip { position: absolute; left: -9999px; }
@@ -52,27 +58,32 @@ a:hover { color: var(--red); }
 .brand { grid-column: 1 / span 4; display: flex; align-items: center; gap: 12px; text-decoration: none; }
 .brand svg { width: 40px; height: auto; flex: none; }
 .brand span { font: 600 19px/1 var(--display); letter-spacing: -0.02em; white-space: nowrap; }
-.brand:hover { color: var(--ink); }
+.brand:hover { color: var(--ink); text-decoration: none; }
 .nav { grid-column: 5 / -1; display: flex; gap: 6px 28px; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; font-size: 15px; }
 .nav a { text-decoration: none; padding: 2px 0; border-bottom: 2px solid transparent; }
 .nav a[aria-current="page"], .nav a.active { border-bottom-color: var(--red); }
-.nav a.play { background: var(--ink); color: var(--paper); padding: 6px 14px; border: 0; font-weight: 500; }
-.nav a.play:hover { background: var(--red); color: var(--chalk); }
+.nav a.play { background: var(--red); color: var(--chalk); padding: 6px 14px; border: 0; font-weight: 500; }
+.nav a.play:hover { background: var(--ink); color: var(--paper); text-decoration: none; outline: 1px solid var(--red); outline-offset: 2px; }
+.nav a.active:hover { text-decoration: none; }
 
 /* ---- Type ---- */
 h1, h2, h3, h4 { font-family: var(--display); font-weight: 600; letter-spacing: -0.02em; margin: 0; }
 .label { font: 500 13px/1.3 var(--text); letter-spacing: 0.02em; color: var(--graphite); margin: 0 0 10px; }
 .label .num { color: var(--red); margin-right: 0.6em; font-feature-settings: "tnum" 1; }
 
-/* ---- Buttons ---- */
+/* ---- Buttons ----
+   Table Red at rest, Ink on hover, framed on hover by a 1px Table Red line
+   that stands 2px clear of the button. The frame is an outline, so it takes
+   no space and never shifts the layout. */
 .btn {
   display: inline-flex; align-items: center; gap: 0.7em;
-  background: var(--ink); color: var(--paper);
+  background: var(--red); color: var(--chalk);
   font: 600 18px/1 var(--display); letter-spacing: -0.01em;
   padding: 18px 26px; text-decoration: none; border: 0;
 }
-.btn:hover { background: var(--red); color: var(--chalk); }
-.btn .arrow { transition: transform .15s ease; }
+.btn:hover { background: var(--ink); color: var(--paper); text-decoration: none; outline: 1px solid var(--red); outline-offset: 2px; }
+.btn .arrow { display: inline-flex; transition: transform .15s ease; }
+.btn .arrow svg { width: 0.9em; height: 0.675em; }
 .btn:hover .arrow { transform: translateX(4px); }
 .btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
 .btn.ghost:hover { background: var(--ink); color: var(--paper); }
@@ -97,11 +108,11 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 600; letter-spacing: 
 @keyframes flip-in { from { transform: perspective(5em) rotateX(-90deg); opacity: 0; } to { transform: perspective(5em) rotateX(0); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .flip-face.in, .flip-face.out { animation: none; } }
 .hero-mark { position: absolute; right: calc(-1 * clamp(60px, 9vw, 160px)); top: clamp(56px, 8vw, 120px); width: clamp(300px, 42vw, 680px); z-index: 0; }
-.hero-meta { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: end; row-gap: 28px; position: relative; z-index: 1; }
+.hero-meta { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: start; row-gap: 28px; position: relative; z-index: 1; }
 .hero-meta .col { grid-column: span 3; font-size: 15px; line-height: 1.4; }
 .hero-meta .col p { margin: 0; }
 .hero-meta .col strong { display: block; font-weight: 600; }
-.hero-meta .cta { grid-column: span 3; justify-self: start; }
+.hero-meta .cta { grid-column: span 3; justify-self: start; align-self: end; }
 
 /* ---- Home: sections ---- */
 .section { border-bottom: 1px solid var(--ink); padding: clamp(48px, 7vw, 104px) 0; }
@@ -126,13 +137,13 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 600; letter-spacing: 
 
 .blocks { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; row-gap: var(--gutter); }
 .block { grid-column: span 4; display: flex; flex-direction: column; min-height: 340px; padding: 26px; text-decoration: none; background: var(--chalk); box-shadow: inset 0 0 0 1px var(--stone); position: relative; }
-.block:hover { color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.block:hover { color: var(--ink); text-decoration: none; box-shadow: inset 0 0 0 1.5px var(--ink); }
 .block .n { font: 600 15px/1 var(--display); color: var(--red); }
 .block h3 { font-size: clamp(30px, 3vw, 44px); line-height: 1; margin-top: auto; letter-spacing: -0.035em; }
 .block p { margin: 14px 0 0; color: var(--graphite); font-size: 15px; max-width: 32ch; }
-.block.dark { background: var(--ink); color: var(--paper); box-shadow: none; }
+.block.dark { background: var(--ink) var(--card-back); color: var(--paper); box-shadow: none; }
 .block.dark p { color: var(--stone); }
-.block.dark:hover { background: var(--red); color: var(--chalk); }
+.block.dark:hover { background-color: var(--red); color: var(--chalk); }
 .block.dark:hover p, .block.dark:hover .n { color: var(--chalk); }
 .block .corner { position: absolute; right: 26px; top: 26px; width: 54px; height: 54px; }
 
@@ -146,6 +157,7 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 600; letter-spacing: 
 .page-head .grid { padding-top: clamp(40px, 6vw, 88px); padding-bottom: clamp(28px, 4vw, 48px); align-items: end; row-gap: 24px; }
 .page-head .crumbs { grid-column: 1 / span 3; align-self: start; font-size: 14px; color: var(--graphite); }
 .page-head .crumbs a { color: var(--graphite); }
+.page-head .crumbs a:hover { color: var(--ink); }
 .page-head .titles { grid-column: 4 / -1; }
 .page-head h1 { font-size: clamp(48px, 7.6vw, 120px); line-height: 0.92; letter-spacing: -0.045em; }
 .page-head .summary { font: 400 clamp(19px, 1.7vw, 24px)/1.35 var(--display); letter-spacing: -0.01em; color: var(--graphite); margin: 20px 0 0; max-width: 40ch; }
@@ -169,8 +181,11 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 600; letter-spacing: 
 .toc h2 { font: 500 13px/1.3 var(--text); color: var(--graphite); margin: 0 0 6px; }
 .toc ul { list-style: none; margin: 0; padding: 0; }
 .toc a { text-decoration: none; display: block; padding: 2px 0; color: var(--graphite); }
-.toc a:hover { color: var(--red); }
+.toc a:hover { color: var(--ink); }
 
+/* Links in running text are Table Red at rest (Ink on hover, see a:hover). */
+.prose a:not(.btn, .card-list a, .pager a) { color: var(--red); }
+.prose a:not(.btn, .card-list a, .pager a):hover { color: var(--ink); }
 .prose > :first-child { margin-top: 0; }
 .prose h2 { font-size: clamp(28px, 2.6vw, 38px); line-height: 1.05; letter-spacing: -0.03em; margin: 2.2em 0 0.6em; padding-top: 14px; border-top: 1px solid var(--ink); scroll-margin-top: 20px; }
 .prose h3 { font-size: 21px; margin: 1.8em 0 0.4em; scroll-margin-top: 20px; }
@@ -191,6 +206,8 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 600; letter-spacing: 
 
 .pager { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter); margin-top: 56px; }
 .pager a { display: block; text-decoration: none; padding-top: 10px; border-top: 1px solid var(--ink); }
+.pager a:hover, .card-list a:hover { text-decoration: none; }
+.pager a:hover strong, .card-list a:hover strong { text-decoration: underline 1px var(--red); text-underline-offset: 0.12em; }
 .pager a span { display: block; font-size: 13px; color: var(--graphite); }
 .pager a strong { font: 600 22px/1.2 var(--display); letter-spacing: -0.02em; }
 .pager .next { text-align: right; grid-column: 2; }
@@ -202,17 +219,18 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 600; letter-spacing: 
 .card-list small { display: block; font-size: 13px; color: var(--red); margin-top: 6px; }
 
 .prose pre.license-text { white-space: pre; overflow-x: auto; font: 12.5px/1.6 var(--mono); background: var(--chalk); box-shadow: inset 0 0 0 1px var(--stone); padding: clamp(16px, 2vw, 24px); color: var(--ink); }
-.callout { background: var(--ink); color: var(--paper); padding: clamp(22px, 3vw, 36px); margin: 0 0 2em; }
+.callout { background: var(--ink) var(--card-back); color: var(--paper); padding: clamp(22px, 3vw, 36px); margin: 0 0 2em; }
 .callout h2 { border: 0; padding: 0; margin: 0 0 0.5em; color: var(--paper); font-size: 26px; }
 .callout p, .callout li { color: var(--stone); }
-.callout a { color: var(--paper); }
+.prose .callout a:not(.btn) { color: var(--red-light); }
+.prose .callout a:not(.btn):hover { color: var(--paper); text-decoration-color: var(--red-light); }
 .callout ul { margin-bottom: 0; }
 
 /* ---- Footer ---- */
-.site-footer { background: var(--ink); color: var(--paper); font-size: 14px; }
+.site-footer { background: var(--ink) var(--card-back); color: var(--paper); font-size: 14px; }
 .site-footer .grid { padding-top: 56px; padding-bottom: 40px; row-gap: 32px; }
 .site-footer a { color: var(--paper); text-decoration: none; }
-.site-footer a:hover { color: #D9897D; }
+.site-footer a:hover { color: var(--paper); text-decoration: underline 1px var(--red-light); }
 .site-footer .f-brand { grid-column: 1 / span 3; }
 .site-footer .f-brand svg { width: 64px; margin-bottom: 14px; }
 .site-footer .f-brand p { margin: 0; color: var(--stone); max-width: 28ch; }

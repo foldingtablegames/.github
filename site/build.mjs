@@ -105,7 +105,9 @@ function markdown({ rewriteLink = (h) => h } = {}) {
 const mark = (legs = '#1F1E1C', top = '#A9554A', label = '') =>
   `<svg viewBox="0 0 72 54" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}><rect width="72" height="10" fill="${top}"/><polygon fill="${legs}" points="10,10 20,10 62,54 52,54"/><polygon fill="${legs}" points="52,10 62,10 20,54 10,54"/></svg>`;
 
-const arrow = '<span class="arrow" aria-hidden="true">→</span>';
+// Drawn rather than typed: the → glyph sits on the x-height, below the
+// optical centre of the button label.
+const arrow = '<span class="arrow" aria-hidden="true"><svg viewBox="0 0 16 12"><path d="M0 6h14.5M9.5 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.75"/></svg></span>';
 
 // ---------------------------------------------------------------- layout
 
