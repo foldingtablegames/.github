@@ -59,10 +59,13 @@ a:hover { color: var(--ink); text-decoration-line: underline; text-decoration-co
 .brand svg { width: 40px; height: auto; flex: none; }
 .brand span { font: 600 19px/1 var(--display); letter-spacing: -0.02em; white-space: nowrap; }
 .brand:hover { color: var(--ink); text-decoration: none; }
-.nav { grid-column: 5 / -1; display: flex; gap: 6px 28px; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; font-size: 15px; }
+/* The menu and the Play now button share the right-hand columns. On phones
+   the button moves up beside the logo and the menu takes the next line. */
+.head-links { grid-column: 5 / -1; display: flex; gap: 6px 28px; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; font-size: 15px; }
+.nav { display: flex; gap: 6px 28px; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; }
 .nav a { text-decoration: none; padding: 2px 0; border-bottom: 2px solid transparent; }
-.nav a.play { background: var(--red); color: var(--chalk); padding: 6px 14px; border: 0; font-weight: 500; }
-.nav a.play:hover { background: var(--ink); color: var(--paper); text-decoration: none; outline: 1px solid var(--red); outline-offset: 2px; }
+.site-header .play { background: var(--red); color: var(--chalk); padding: 6px 14px; font-weight: 500; text-decoration: none; white-space: nowrap; }
+.site-header .play:hover { background: var(--ink); color: var(--paper); text-decoration: none; outline: 1px solid var(--red); outline-offset: 2px; }
 
 /* Main menu entries. The current section keeps its red rule underneath; on
    hover (or keyboard focus, or an open sub-menu) a pair of Table Red brackets
@@ -304,8 +307,11 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 600; letter-spacing: 
 }
 @media (max-width: 820px) {
   body { font-size: 16px; }
-  .brand, .nav { grid-column: 1 / -1; }
-  .nav { justify-content: flex-start; gap: 4px 22px; }
+  .site-header .grid { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; }
+  .head-links { display: contents; }
+  .brand { margin-right: auto; }
+  .site-header .play { order: 1; margin-left: auto; }
+  .nav { order: 2; flex-basis: 100%; justify-content: flex-start; gap: 4px 22px; font-size: 15px; }
   .hero-title { grid-column: 1 / -1; }
   .hero .grid { min-height: 0; }
   .hero-mark { position: relative; top: 0; right: 0; width: 72%; margin: 0 -18% 0 auto; padding-top: 32px; order: 2; }
@@ -322,12 +328,19 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 600; letter-spacing: 
   .sidebar nav { position: static; }
   .prose { grid-column: 1 / -1; }
 }
+@media (max-width: 420px) {
+  /* Keeps the logo and Play now on one line down to about 335px wide. */
+  .brand { gap: 10px; }
+  .brand svg { width: 34px; }
+  .brand span { font-size: 17px; }
+  .site-header .play { font-size: 14px; padding: 6px 12px; }
+}
 @media (max-width: 520px) {
   .hero-meta .col, .hero-meta .cta, .family, .principle, .site-footer .f-col { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media print {
-  .site-header .nav, .sidebar, .toc, .site-footer, .play-line { display: none; }
+  .site-header .nav, .site-header .play, .sidebar, .toc, .site-footer, .play-line { display: none; }
   body { background: #fff; }
   .prose { grid-column: 1 / -1; }
 }
