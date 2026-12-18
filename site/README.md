@@ -3,7 +3,7 @@
 The website for [Folding Table Games](https://github.com/foldingtablegames/cards):
 game rules, the player guide, developer docs, and the project's license and
 credits. It links to the games themselves at
-<https://foldingtablegames.github.io/cards/>.
+<https://foldingtable.cards/>.
 
 ## Build
 
@@ -20,7 +20,7 @@ cards repository's `main` branch.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `PLAY_URL` | `https://foldingtablegames.github.io/cards/` | Where "Play now" goes |
+| `PLAY_URL` | `https://foldingtable.cards/` | Where "Play now" goes |
 | `SITE_URL` | unset | Public base URL, for canonical links, social cards and the 404 page |
 
 ## Content

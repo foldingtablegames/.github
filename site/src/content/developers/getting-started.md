@@ -15,10 +15,12 @@ cd cards
 
 ## Test the engines and server
 ```sh
-(cd packages/cardhouse_core  && dart pub get && dart test)
-(cd packages/cardhouse_games && dart pub get && dart test)
-(cd packages/gin_rummy       && flutter pub get && flutter test)
-(cd server && dart pub get && dart test)
+(cd packages/cardhouse_core  && dart pub get && dart analyze --fatal-infos && dart test)
+(cd packages/cardhouse_games && dart pub get && dart analyze --fatal-infos && dart test)
+(cd server && dart pub get && dart analyze --fatal-infos && dart test)
+(cd packages/cardhouse_ui && flutter pub get && flutter analyze && flutter test)
+(cd packages/gin_rummy     && flutter pub get && flutter analyze && flutter test)
+(cd app && flutter pub get && flutter analyze && flutter test)
 ```
 
 `packages/cardhouse_games/test/playout_test.dart` plays every registered game to the end with computer players, so a new game is tested as soon as it's registered.
@@ -50,4 +52,4 @@ cd ../server && WEB_ROOT=../app/build/web dart run bin/server.dart
 ```
 
 ## Checks CI runs
-The GitHub Actions workflow runs `dart analyze --fatal-infos` and `dart test` for the packages and server, then `flutter analyze`, `flutter test` and a release web build for the app. Run the same before opening a pull request.
+The GitHub Actions workflow runs `dart analyze --fatal-infos` and `dart test` for the shared packages and the server, and `flutter analyze` and `flutter test` for `cardhouse_ui`, `gin_rummy` and the app. Run the same before opening a pull request.

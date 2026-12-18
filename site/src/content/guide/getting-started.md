@@ -6,7 +6,7 @@ order: 10
 Folding Table runs in your web browser. There's nothing to install and no account to make.
 
 ## Play alone
-1. Open **[Folding Table](https://foldingtablegames.github.io/cards/)**.
+1. Open **[Folding Table](https://foldingtable.cards/)**.
 2. Pick a game from the lobby and choose how many players.
 3. Empty seats are filled by computer players. Choose **easy**, **normal** or **hard**.
 
