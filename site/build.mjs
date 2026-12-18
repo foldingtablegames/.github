@@ -115,13 +115,14 @@ const nav = [
   ['Developers', 'developers/index.html', 'developers'],
   ['License', 'license.html', 'license'],
   ['Credits', 'credits.html', 'credits'],
+  ['Privacy', 'privacy.html', 'privacy'],
 ];
 
 function layout({ file, title, description, section, body }) {
   const depth = file.split('/').length - 1;
   const r = (p) => '../'.repeat(depth) + p;
   const fullTitle = title ? `${title} · Folding Table Games` : 'Folding Table Games · Classic card games in your browser';
-  const desc = description || 'Classic card games in your browser, alone or with friends. Free, open source, and no accounts.';
+  const desc = description || 'Classic card games in your browser, alone or with friends. Free, open source, and no account needed.';
   const canonical = config.siteUrl ? `${config.siteUrl}/${file.replace(/index\.html$/, '')}` : '';
   const image = config.siteUrl ? `${config.siteUrl}/assets/img/social-card-1200x630.png` : r('assets/img/social-card-1200x630.png');
   return `<!doctype html>
@@ -160,11 +161,11 @@ ${body}
 </main>
 <footer class="site-footer">
   <div class="wrap grid">
-    <div class="f-brand">${mark('#F1EEE7', '#A9554A')}<p>Classic card games for the folding table. Free software, no accounts.</p></div>
+    <div class="f-brand">${mark('#F1EEE7', '#A9554A')}<p>Classic card games for the folding table. Free software, no account needed, and your details are never shared or sold.</p></div>
     <div class="f-col"><h2>Play</h2><ul><li><a href="${esc(config.playUrl)}">Open Folding Table</a></li><li><a href="${r('games/index.html')}">All games</a></li><li><a href="${r('guide/index.html')}">Player guide</a></li></ul></div>
     <div class="f-col"><h2>Build</h2><ul><li><a href="${r('developers/index.html')}">Developer docs</a></li><li><a href="${r('developers/server-api.html')}">Server API</a></li><li><a href="${r('developers/self-hosting.html')}">Self-hosting</a></li></ul></div>
     <div class="f-col"><h2>Source</h2><ul><li><a href="${config.cardsRepo}">Games repository</a></li><li><a href="${config.cardsRepo}/issues">Report a bug</a></li><li><a href="${config.siteRepo}">This website</a></li></ul></div>
-    <div class="f-col"><h2>Legal</h2><ul><li><a href="${r('license.html')}">License (GPL-3.0)</a></li><li><a href="${r('credits.html')}">Credits</a></li></ul></div>
+    <div class="f-col"><h2>Legal</h2><ul><li><a href="${r('license.html')}">License (GPL-3.0)</a></li><li><a href="${r('credits.html')}">Credits</a></li><li><a href="${r('privacy.html')}">Privacy policy</a></li></ul></div>
     <div class="f-legal"><span>Folding Table Games is free software, licensed under the GNU GPL v3.0 or later.</span><span>Set in Inter and Inter Tight.</span></div>
   </div>
 </footer>
@@ -220,6 +221,7 @@ const cardsLink = (href) => {
   if (/^(https?:|mailto:|#)/.test(href)) return href;
   if (/^LICENSE(\.md)?$/i.test(href)) return 'license.html';
   if (/^CREDITS(\.md)?$/i.test(href)) return 'credits.html';
+  if (/^PRIVACY(\.md)?$/i.test(href)) return 'privacy.html';
   return `${config.cardsRepo}/blob/main/${href.replace(/^\.\//, '')}`;
 };
 
@@ -245,7 +247,7 @@ function buildHome(games) {
     </h1>
     <div class="hero-meta">
       <div class="col"><strong>Alone or with friends</strong><p>Play against the computer, or share a five-letter code and deal in up to nine people.</p></div>
-      <div class="col"><strong>No accounts, no downloads</strong><p>It runs in your browser. Pick a name only if you want to be on the leaderboards.</p></div>
+      <div class="col"><strong>No account needed, no downloads</strong><p>It runs in your browser. Pick a name only if you want to be on the leaderboards. An optional account keeps it on every device, and your details are <a href="privacy.html">never shared or sold</a>.</p></div>
       <div class="col"><strong>Free software</strong><p>Every rule, bot and server is open source under the GNU GPL.</p></div>
       <div class="cta"><a class="btn" href="${esc(config.playUrl)}">Play now ${arrow}</a></div>
     </div>
@@ -363,7 +365,7 @@ function buildDocSection({ dir, title, summary, list, intro, key }) {
 async function buildLegal() {
   const license = await cardsFile('LICENSE.md');
   const credits = await cardsFile('CREDITS.md');
-  const legalSidebar = sectionSidebar([['Legal', [['License', 'license.html'], ['Credits', 'credits.html']]]], '');
+  const legalSidebar = sectionSidebar([['Legal', [['License', 'license.html'], ['Credits', 'credits.html'], ['Privacy', 'privacy.html']]]], '');
 
   // LICENSE.md is the plain-text GPL; show it verbatim, after a short summary.
   const isPlainGpl = /GNU GENERAL PUBLIC LICENSE/.test(license) && !/^#\s/m.test(license);
@@ -392,6 +394,28 @@ async function buildLegal() {
     body: pageHead({ crumbs: '<a href="index.html">Home</a>', title: 'Credits', summary: 'The free and open-source software Folding Table Games stands on.' }) +
       docPage({ sidebar: legalSidebar.replace('href="credits.html"', 'href="credits.html" aria-current="page"'), html: creditsHtml, headings: md.headings }),
   }));
+
+  await buildPrivacy(legalSidebar);
+}
+
+async function buildPrivacy(legalSidebar) {
+  // PRIVACY.md lives in the games repository, next to the code it describes.
+  // Until it reaches the cards main branch, fall back to the copy here.
+  let privacy;
+  try {
+    privacy = await cardsFile('PRIVACY.md');
+  } catch {
+    privacy = await readFile(path.join(root, 'src', 'legal', 'PRIVACY.md'), 'utf8');
+  }
+  const md = markdown({ rewriteLink: cardsLink });
+  const html = md.render(privacy.replace(/^#\s+.*\n+/, '')) +
+    `<p class="source-note"><small>Rendered from <a href="${config.cardsRepo}/blob/main/PRIVACY.md">PRIVACY.md</a> in the games repository.</small></p>`;
+  emit('privacy.html', layout({
+    file: 'privacy.html', title: 'Privacy policy', section: 'privacy',
+    description: 'No account or personal details are needed to play Folding Table, and account details are never shared with or sold to anyone.',
+    body: pageHead({ crumbs: '<a href="index.html">Home</a>', title: 'Privacy policy', summary: 'No account needed to play. Account details are never shared or sold.' }) +
+      docPage({ sidebar: legalSidebar.replace('href="privacy.html"', 'href="privacy.html" aria-current="page"'), html, headings: md.headings }),
+  }));
 }
 
 function build404() {
@@ -402,7 +426,7 @@ function build404() {
     body: pageHead({ crumbs: `<a href="${base}">Home</a>`, title: 'Misdealt.', summary: 'That page isn\'t on the table.' }) +
       `<div class="doc"><div class="wrap grid"><div class="prose"><p><a class="btn" href="${base}">Back to the start ${arrow}</a></p></div></div></div>`,
   });
-  emit('404.html', html.replaceAll('href="assets/', `href="${base}assets/`).replace(/href="((?:games|guide|developers)\/[^"]*|license\.html|credits\.html|index\.html)"/g, `href="${base}$1"`));
+  emit('404.html', html.replaceAll('href="assets/', `href="${base}assets/`).replace(/href="((?:games|guide|developers)\/[^"]*|license\.html|credits\.html|privacy\.html|index\.html)"/g, `href="${base}$1"`));
 }
 
 // ---------------------------------------------------------------- main

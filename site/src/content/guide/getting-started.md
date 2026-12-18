@@ -3,7 +3,7 @@ title: Getting started
 summary: Open the site, pick a game, deal.
 order: 10
 ---
-Folding Table runs in your web browser. There's nothing to install and no account to make.
+Folding Table runs in your web browser. There's nothing to install, and you never need an account or any personal details to play. (An [optional account](names-and-ratings.html#optional-accounts) keeps your name on every device. See the [privacy policy](../privacy.html).)
 
 ## Play alone
 1. Open **[Folding Table](https://foldingtable.cards/)**.

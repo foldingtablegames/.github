@@ -11,13 +11,28 @@ The room server is a Dart [shelf](https://pub.dev/packages/shelf) app. All respo
 | `GET` | `/api/health` | `{"ok": true, "rooms": n}` |
 | `GET` | `/api/games` | Catalog: `id`, `name`, `min`, `max`, `status` |
 | `GET` | `/api/names/<name>` | `{"name", "valid", "available"}` |
-| `POST` | `/api/names` | Body `{"name"}`. Claims it: `{"name", "token"}`, or `400` (invalid) / `409` (taken) |
+| `POST` | `/api/names` | Body `{"name", "label?"}`. Claims it: `{"name", "token"}`, or `400` (invalid) / `409` (taken). `label` names the device, e.g. "Firefox on Windows" |
 | `GET` | `/api/leaderboard/<game>?limit=50` | `[{"name", "rating", "games", "wins"}]` (limit 1 to 200) |
 | `GET` | `/api/highscores/<game>` | `[{"name", "score", "at"}]` |
 | `POST` | `/api/highscores/<game>` | Body `{"name", "token", "score"}`. Only for high-score games |
-| `GET` | `/api/players/<name>` | `{"name", "since", "ratings": {game: {"rating", "games", "wins"}}}` |
+| `GET` | `/api/players/<name>` | Public profile: `{"name", "private": false, "since", "ratings", "history"}` for accounts that switched it on, otherwise `{"name", "private": true}` |
 
-The token returned when a name is claimed is the player's secret; the server stores only its hash.
+The token returned when a name is claimed is the player's secret for that device; the server stores only its hash. Every signed-in device gets its own token.
+
+## Optional accounts
+Passkeys, recovery codes, device linking, an optional recovery email, profiles, friends, data export and deletion have their own endpoints, all JSON `POST`s that take `name` and `token` when they need a signed-in player. The full table, with the passkey (WebAuthn) details and server settings, is in [docs/accounts.md](https://github.com/foldingtablegames/cards/blob/main/docs/accounts.md). What they store is set out in the [privacy policy](../privacy.html).
+
+| Path | What it does |
+| --- | --- |
+| `/api/account` | Your name, devices, passkeys, friends, history |
+| `/api/account/passkey/options`, `/api/account/passkey` | Add a passkey (the first one makes the account and returns a recovery code) |
+| `/api/signin/options`, `/api/signin/passkey` | Sign in with a passkey |
+| `/api/signin/recovery`, `/api/account/recovery` | Use, or replace, a recovery code |
+| `/api/account/email`, `/api/signin/email`, `/api/signin/ticket` | Optional recovery email and emailed sign-in links |
+| `/api/link/start`, `status`, `approve`, `redeem`, `claim` | Link a new device with a QR or short code, approved on a signed-in device |
+| `/api/account/device/remove`, `/api/account/passkey/remove` | Sign out a device, remove a passkey |
+| `/api/account/profile`, `/api/friends/add`, `/api/friends/remove` | Public-profile switch and friends |
+| `/api/account/export`, `/api/account/delete` | Download or delete everything |
 
 ## WebSocket
 Connect to `/ws`. Every message is a JSON object with a type in `t`.
@@ -33,6 +48,7 @@ Connect to `/ws`. Every message is a JSON object with a type in `t`.
 | `move` | `id` | Play a move id from your current view |
 | `queue` | `game`, `players?` | Join quick match |
 | `unqueue` | | Leave quick match |
+| `invite` | `to` | Account holders: send a friend who added you back this table's code |
 
 ### Server to client
 | `t` | Meaning |
@@ -42,7 +58,9 @@ Connect to `/ws`. Every message is a JSON object with a type in `t`.
 | `view` | Your `TableView` as JSON, including your legal moves |
 | `queued` / `unqueued` | Quick match status |
 | `result` | Final placements and rating changes |
+| `invite` | A friend's table invite: `from`, `code`, `game` |
+| `invited` | Your invite was delivered (`to`) |
 | `error` | `message` explaining what went wrong |
 
 ## Data
-Names, ratings and high scores live in `$DATA_DIR/cardhouse.json`. Games in progress are kept in memory, so restarting the server ends open tables (ratings already earned are saved).
+Names, accounts, ratings and high scores live in `$DATA_DIR/cardhouse.json`, and the key for recovery-email hashes in `$DATA_DIR/secret.key`. Games in progress are kept in memory, so restarting the server ends open tables (ratings already earned are saved).
