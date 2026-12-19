@@ -48,6 +48,8 @@ Pushing a release candidate tag runs the [Deploy release candidate](https://gith
 
 Merging into a staging branch deploys nothing by itself. Only a tag does.
 
+CapRover pulls the image from GitHub's container registry, so the `ghcr.io/foldingtablegames/cards` package must be public, or CapRover needs a registry login for `ghcr.io` (Cluster > Docker Registry Configuration). Without either, CapRover accepts the deploy but fails to pull the image.
+
 ## Releasing
 1. Tag the last candidate, let it deploy, and test it on the rc site.
 2. Open a pull request from `staging/vX.Y.Z` into `main`. The **Release checks** workflow passes only if the head commit is tagged `vX.Y.Z-rcN`, `VERSION` says `X.Y.Z`, and the branch already contains everything on `main`. If you tag the candidate after opening the pull request, re-run the check.
