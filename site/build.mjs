@@ -29,6 +29,9 @@ const config = {
   playUrl: process.env.PLAY_URL || 'https://foldingtable.cards/',
   cardsRepo: 'https://github.com/foldingtablegames/cards',
   siteRepo: 'https://github.com/foldingtablegames/.github/tree/main/site',
+  // Where each page's Markdown lives, for the "Source" links (cards#88).
+  siteSource: 'https://github.com/foldingtablegames/.github/blob/main/site/src/content',
+  siteEdit: 'https://github.com/foldingtablegames/.github/edit/main/site/src/content',
   siteUrl: (process.env.SITE_URL || '').replace(/\/$/, ''),
   cardsDir: argValue('--cards') || process.env.CARDS_DIR,
   year: new Date().getUTCFullYear(),
@@ -214,6 +217,26 @@ function docPage({ sidebar, html, headings, extra = '' }) {
 </div></div>`;
 }
 
+// Links from a page to its own Markdown and, for a game, to the rules engine
+// in the cards repository, so readers can check or improve either
+// (cards#88).
+function sourceLinks(file, code = []) {
+  const links = [
+    [`${config.siteSource}/${file}`, 'Page source'],
+    [`${config.siteEdit}/${file}`, 'Suggest an edit'],
+    ...code,
+  ];
+  return `<p class="source-links"><small>${links.map(([href, label]) => `<a href="${esc(href)}" rel="noopener">${esc(label)}</a>`).join(' · ')}</small></p>`;
+}
+
+// A game's rules engine in the cards repository. Most games live in a file
+// named after the page; a page can name another with `source:` in its front
+// matter (the Rummy family shares meld.dart).
+const engineLink = (g) => {
+  const file = g.source || `${g.slug.replace(/-/g, '_')}.dart`;
+  return [`${config.cardsRepo}/blob/main/packages/ftg_games/lib/src/${file}`, 'Rules engine'];
+};
+
 // ---------------------------------------------------------------- content
 
 async function loadSection(dir) {
@@ -346,7 +369,8 @@ function buildGames(games) {
   ordered.forEach((g, i) => {
     const md = markdown();
     const html = md.render(g.body);
-    const extra = `<div class="play-line"><a class="btn" href="${esc(config.playUrl)}">Play ${esc(g.title)} ${arrow}</a><a class="btn ghost" href="../guide/index.html">Player guide</a></div>` + pager(ordered, i);
+    const extra = `<div class="play-line"><a class="btn" href="${esc(config.playUrl)}">Play ${esc(g.title)} ${arrow}</a><a class="btn ghost" href="../guide/index.html">Player guide</a></div>` +
+      sourceLinks(`games/${g.slug}.md`, [engineLink(g)]) + pager(ordered, i);
     emit(`games/${g.slug}.html`, layout({
       file: `games/${g.slug}.html`, title: `${g.title} rules`, section: 'games', description: `${g.title}: ${g.summary} How to play ${g.title} in Folding Table.`,
       body: pageHead({
@@ -378,7 +402,7 @@ function buildDocSection({ dir, title, summary, list, intro, key }) {
     emit(`${dir}/${p.slug}.html`, layout({
       file: `${dir}/${p.slug}.html`, title: p.title, section: key, description: p.summary,
       body: pageHead({ crumbs: `<a href="../index.html">Home</a> / <a href="index.html">${esc(title)}</a>`, title: esc(p.title), summary: esc(p.summary) }) +
-        docPage({ sidebar: sectionSidebar(allGroups, `${p.slug}.html`), html, headings: md.headings, extra: pager(list, i) }),
+        docPage({ sidebar: sectionSidebar(allGroups, `${p.slug}.html`), html, headings: md.headings, extra: sourceLinks(`${dir}/${p.slug}.md`) + pager(list, i) }),
     }));
   });
 }
