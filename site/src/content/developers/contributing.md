@@ -9,10 +9,10 @@ Folding Table Games is free software under the [GNU General Public License v3.0 
 Open an issue on [foldingtablegames/cards](https://github.com/foldingtablegames/cards/issues) with the game, what you expected, what happened, and your browser.
 
 ## Sending a change
-1. Fork the repository and create a branch.
+1. Fork the repository and create a branch from the open `staging/vX.Y.Z` branch.
 2. Make your change, with tests where it makes sense. New games get playout tests for free.
 3. Run the checks from [Development setup](getting-started.html).
-4. Open a pull request describing what changed and why.
+4. Open a pull request **against that staging branch**, not `main`, describing what changed and why. [Branches and releases](releases.html) explains how changes reach `main`.
 
 By contributing you agree your work is released under the GPL-3.0-or-later.
 
