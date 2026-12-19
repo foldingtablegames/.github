@@ -101,8 +101,13 @@ function markdown({ rewriteLink = (h) => h } = {}) {
 }
 
 // The mark: a Table Red tabletop over crossed legs (72 x 54 units).
-const mark = (legs = '#1F1E1C', top = '#A9554A', label = '') =>
+// Legs default to the text colour, so the mark follows light and dark mode.
+const mark = (legs = 'currentColor', top = '#A9554A', label = '') =>
   `<svg viewBox="0 0 72 54" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}><rect width="72" height="10" fill="${top}"/><polygon fill="${legs}" points="10,10 20,10 62,54 52,54"/><polygon fill="${legs}" points="52,10 62,10 20,54 10,54"/></svg>`;
+
+// The header's theme button: a moon to switch to dark, a sun to switch to
+// light (cards#85). Feather icons (MIT), drawn in the text colour.
+const themeIcons = '<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M1.5 12H4M20 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></g></svg>';
 
 // Drawn rather than typed: the → glyph sits on the x-height, below the
 // optical centre of the button label.
@@ -140,7 +145,10 @@ function layout({ file, title, description, section, body }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(desc)}">
-<meta name="theme-color" content="#F1EEE7">
+<meta name="theme-color" content="#F1EEE7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1A1917" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem('ftg.site.theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
 ${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n` : ''}<meta property="og:type" content="website">
 <meta property="og:site_name" content="Folding Table Games">
 <meta property="og:title" content="${esc(title || 'Folding Table Games')}">
@@ -157,7 +165,7 @@ ${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n` : ''}<meta pro
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap grid">
-    <a class="brand" href="${r('index.html')}">${mark('#1F1E1C', '#A9554A')}<span>Folding Table Games</span></a>
+    <a class="brand" href="${r('index.html')}">${mark()}<span>Folding Table Games</span></a>
     <div class="head-links">
     <nav class="nav" aria-label="Main">
       ${nav.map(([label, target, key]) => {
@@ -172,6 +180,7 @@ ${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n` : ''}<meta pro
           .join('')}</ul></div>`;
       }).join('\n      ')}
     </nav>
+    <button class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode" hidden>${themeIcons}</button>
     <a class="play" href="${esc(config.playUrl)}">Play now</a>
     </div>
   </div>
@@ -190,6 +199,7 @@ ${body}
   </div>
 </footer>
 <script src="${r('assets/nav.js')}" defer></script>
+<script src="${r('assets/theme.js')}" defer></script>
 </body>
 </html>
 `;
