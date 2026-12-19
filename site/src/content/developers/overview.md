@@ -6,19 +6,19 @@ order: 10
 Folding Table is a Dart and Flutter monorepo, [foldingtablegames/cards](https://github.com/foldingtablegames/cards).
 
 ```
-packages/cardhouse_core/   Shared deck, CardGame interface, TableView, bots
-packages/cardhouse_games/  Rules engines + computer players for each game
-packages/cardhouse_ui/     Theme system (decks, tables, avatars) + card widgets
-packages/gin_rummy/        Gin Rummy's rules engine and computer players (used by cardhouse_games)
+packages/ftg_core/   Shared deck, CardGame interface, TableView, bots
+packages/ftg_games/  Rules engines + computer players for each game
+packages/ftg_ui/     Theme system (decks, tables, avatars) + card widgets
+packages/gin_rummy/        Gin Rummy's rules engine and computer players (used by ftg_games)
 server/                    Room server: tables, quick match, names, ratings
 app/                       Flutter app (web first): lobby and shared table
 deploy/                    Docker Compose + Caddy for self-hosting
 ```
 
-Package names, environment variables and Docker service names still say `cardhouse`, the project's working title, so existing servers and builds keep working.
+Package names, environment variables and Docker service names use `ftg`. Until v0.3.0 the server still reads the old `CARDHOUSE_*` variables and `cardhouse.json`, and the app moves players' saved `cardhouse.*` settings to `ftg.*`, so servers and players carry over from the project's working title.
 
 ## One interface for every game
-Each game implements `CardGame` (`packages/cardhouse_core/lib/src/game.dart`):
+Each game implements `CardGame` (`packages/ftg_core/lib/src/game.dart`):
 
 - who is to act (`awaiting`),
 - the legal moves as **string ids** (`moves(seat)`),
@@ -28,7 +28,7 @@ Each game implements `CardGame` (`packages/cardhouse_core/lib/src/game.dart`):
 Because of that, the same engine runs on your device against computer players and on the server for online tables, and one table screen draws every game. Computer players only ever see a `TableView`, so they can't peek at hidden cards.
 
 ## Shared assets
-Every game uses the same 52-card deck (`Card`, with ids and codes compatible with Gin Rummy's engine) and the same card widgets (`packages/cardhouse_ui/lib/cards.dart`), drawn in the player's chosen [theme](themes.html).
+Every game uses the same 52-card deck (`Card`, with ids and codes compatible with Gin Rummy's engine) and the same card widgets (`packages/ftg_ui/lib/cards.dart`), drawn in the player's chosen [theme](themes.html).
 
 ## Families of games
 Games that share mechanics share a base class:

@@ -63,4 +63,4 @@ Connect to `/ws`. Every message is a JSON object with a type in `t`.
 | `error` | `message` explaining what went wrong |
 
 ## Data
-Names, accounts, ratings and high scores live in `$DATA_DIR/cardhouse.json`, and the key for recovery-email hashes in `$DATA_DIR/secret.key`. Games in progress are kept in memory, so restarting the server ends open tables (ratings already earned are saved).
+Names, accounts, ratings and high scores live in `$DATA_DIR/ftg.json`, and the key for recovery-email hashes in `$DATA_DIR/secret.key`. Games in progress are kept in memory, so restarting the server ends open tables (ratings already earned are saved).
