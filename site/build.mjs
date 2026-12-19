@@ -158,6 +158,7 @@ ${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n` : ''}<meta pro
 <header class="site-header">
   <div class="wrap grid">
     <a class="brand" href="${r('index.html')}">${mark('#1F1E1C', '#A9554A')}<span>Folding Table Games</span></a>
+    <div class="head-links">
     <nav class="nav" aria-label="Main">
       ${nav.map(([label, target, key]) => {
         if (!Array.isArray(target)) {
@@ -170,8 +171,9 @@ ${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n` : ''}<meta pro
           .map(([l, h, k]) => `<li><a href="${r(h)}"${section === k ? ' aria-current="page"' : ''}>${l}</a></li>`)
           .join('')}</ul></div>`;
       }).join('\n      ')}
-      <a class="play" href="${esc(config.playUrl)}">Play now</a>
     </nav>
+    <a class="play" href="${esc(config.playUrl)}">Play now</a>
+    </div>
   </div>
 </header>
 <main id="main">
