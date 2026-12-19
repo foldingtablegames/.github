@@ -4,7 +4,7 @@ summary: Write a CardGame and a Bot, register it, and you're done.
 order: 30
 ---
 ## 1. Write the rules
-Create `packages/cardhouse_games/lib/src/<game>.dart` with a class that extends `CardGame`:
+Create `packages/ftg_games/lib/src/<game>.dart` with a class that extends `CardGame`:
 
 ```dart
 class MyGame extends CardGame {
@@ -54,7 +54,7 @@ Once a game starts, the table must not shift as the state changes. Give piles a 
 Extend `Bot`. A bot receives only a `TableView`, the same thing a person in that seat would see, and returns a move id. `RandomBot` is a fine starting point; `BotLevel` (`easy`, `normal`, `hard`) lets you scale strength.
 
 ## 5. Register it
-Add a `GameDefinition` to `gameRegistry` in `registry.dart`, and set the game's catalog entry (`packages/cardhouse_core/lib/src/catalog.dart`) to `GameStatus.playable`, with its player counts and `RatingMode` (`individual`, `teams` or `highScore`).
+Add a `GameDefinition` to `gameRegistry` in `registry.dart`, and set the game's catalog entry (`packages/ftg_core/lib/src/catalog.dart`) to `GameStatus.playable`, with its player counts and `RatingMode` (`individual`, `teams` or `highScore`).
 
 The playout tests pick it up automatically, and the server can host it online straight away.
 

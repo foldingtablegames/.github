@@ -11,7 +11,7 @@ Players pick how the game looks under **Cards and table** (the palette button on
 | Table | `TableTheme` | The play surface and everything on it: text, seat boxes, highlights, empty slots, buttons, panels (`TableStyle`), plus a suggested avatar style |
 | Avatars | `AvatarStyle` | The small picture beside each player's name |
 
-The code lives in `packages/cardhouse_ui/lib/`:
+The code lives in `packages/ftg_ui/lib/`:
 
 ```
 game_theme.dart      Deck, table, registry, built-ins
@@ -48,7 +48,7 @@ theme.style;  // TableStyle
 theme.avatars;
 ```
 
-Use the shared widgets (`PlayingCardView`, `CardBackView`, `EmptySlot`, `slotView` in `packages/cardhouse_ui/lib/cards.dart`) rather than drawing cards yourself, and take table colours from `theme.style` rather than hard-coding them. Widgets with no `GameTheme` above them (tests, previews) get `GameThemes.fallback`, the Folding Table default.
+Use the shared widgets (`PlayingCardView`, `CardBackView`, `EmptySlot`, `slotView` in `packages/ftg_ui/lib/cards.dart`) rather than drawing cards yourself, and take table colours from `theme.style` rather than hard-coding them. Widgets with no `GameTheme` above them (tests, previews) get `GameThemes.fallback`, the Folding Table default.
 
 ## Rules every theme follows
 - **Themes never change sizes.** A card is always `width` by `width / cardAspect` (0.7), seats and slots keep their size, and avatars fit inside the name line. Switching theme in the middle of a game must not move anything. `app/test/theme_test.dart` checks every deck, table and avatar combination against a live game, and checks every card at three widths.
@@ -61,7 +61,7 @@ Use the shared widgets (`PlayingCardView`, `CardBackView`, `EmptySlot`, `slotVie
 Most decks are a few lines: reuse a face and pick or tune a back.
 
 ```dart
-import 'package:cardhouse_ui/game_theme.dart';
+import 'package:ftg_ui/game_theme.dart';
 
 const feltStripesDeck = DeckTheme(
   id: 'felt-stripes',
@@ -147,7 +147,7 @@ The app bar, home screen and dialogs keep the brand theme; a table theme only ch
 Subclass `AvatarStyle`. `build` gets the player's name, their seat number (stable for the whole game, so colours don't change) and a `size`; return a widget exactly `size` square. `AvatarStyle.pick()` chooses from a list consistently, and `AvatarStyle.initials()` gives up to two letters. Return `false` from `visible` to hide avatars altogether.
 
 ## Add it to the app
-To ship a theme with Folding Table, add it to `builtInDecks`, `builtInTables` or `builtInAvatars` in `packages/cardhouse_ui/lib/game_theme.dart`. It then appears in **Cards and table**, and the theme tests cover it automatically (`packages/cardhouse_ui/test/theme_test.dart` and `app/test/theme_test.dart`).
+To ship a theme with Folding Table, add it to `builtInDecks`, `builtInTables` or `builtInAvatars` in `packages/ftg_ui/lib/game_theme.dart`. It then appears in **Cards and table**, and the theme tests cover it automatically (`packages/ftg_ui/test/theme_test.dart` and `app/test/theme_test.dart`).
 
 In a fork or an embedding app you can register themes at start-up instead, before `runApp`:
 
