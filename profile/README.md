@@ -36,7 +36,7 @@ table today, from Bridge to Go Fish.
 | Repo | What's in it |
 | --- | --- |
 | [cards](https://github.com/foldingtablegames/cards) | The Flutter app, the game engines and bots, and the room server |
-| [website](https://github.com/foldingtablegames/website) | The site: game rules, the player guide, developer docs, license and credits |
+| [.github](https://github.com/foldingtablegames/.github) | This profile, the brand assets, and the site in [`site/`](https://github.com/foldingtablegames/.github/tree/main/site): game rules, the player guide, developer docs, license and credits |
 
 ## Hosting it yourself
 
