@@ -28,7 +28,7 @@ const argValue = (name) => {
 const config = {
   playUrl: process.env.PLAY_URL || 'https://foldingtable.cards/',
   cardsRepo: 'https://github.com/foldingtablegames/cards',
-  siteRepo: 'https://github.com/foldingtablegames/website',
+  siteRepo: 'https://github.com/foldingtablegames/.github/tree/main/site',
   siteUrl: (process.env.SITE_URL || '').replace(/\/$/, ''),
   cardsDir: argValue('--cards') || process.env.CARDS_DIR,
   year: new Date().getUTCFullYear(),

@@ -1,37 +1,23 @@
-# Publishes the Folding Table Games site to GitHub Pages from the org's
-# `.github` repository.
+# Publishes the Folding Table Games site (https://foldingtable.games) to
+# GitHub Pages from the org's `.github` repository.
 #
-# The site source lives in the `site` submodule (foldingtablegames/website);
-# its build produces the public HTML in `site/_site`, which is what Pages
-# serves. The submodule is updated to the website repo's latest main commit
-# on every run, so deploys made here track that repository.
+# The site source lives in `site/` in this repository; its build produces
+# the public HTML in `site/_site`, which is what Pages serves.
 #
-# Runs on pushes here, a daily schedule (the license and credits pages are
-# re-rendered from the cards repository, so they can go stale), manually,
-# and on every merge to main in foldingtablegames/website: that
-# repository's deploy-site.yml starts this workflow by workflow_dispatch and
-# passes the merged commit as `website_sha`.
+# Runs on every push to main that touches the site, this workflow or the
+# profile, on a daily schedule (the license and credits pages are
+# re-rendered from the cards repository, so they can go stale), and
+# manually. Everything it needs is in this repository or public, so it
+# uses only the built-in GITHUB_TOKEN.
 name: Deploy the Folding Table Games site
-
-# Website-triggered runs are named after the merged commit; others keep the
-# workflow's name.
-run-name: >-
-  ${{ inputs.website_sha && format('Deploy website {0}', inputs.website_sha) || github.workflow }}
 
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/deploy.yml', 'site', 'profile']
+    paths: ['.github/workflows/deploy.yml', 'site/**', 'profile/**']
   schedule:
     - cron: "23 7 * * *"
   workflow_dispatch:
-    inputs:
-      website_sha:
-        description: >-
-          foldingtablegames/website commit that asked for this deploy. The
-          build always uses the newest website main, which includes it.
-        required: false
-        type: string
 
 permissions:
   contents: read
@@ -41,7 +27,7 @@ permissions:
 # One deploy at a time. A run that starts while another is going waits
 # rather than cancelling it, so a Pages deployment is never cut off
 # halfway; if several runs pile up, only the newest waits, and it builds the
-# newest website main, so nothing is lost.
+# newest main, so nothing is lost.
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -51,25 +37,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-
-      - name: Update the site submodule to the latest commit
-        run: git submodule update --init --remote --recursive site
-
-      - name: Check the build includes the website commit that asked for it
-        if: inputs.website_sha != ''
-        env:
-          WEBSITE_SHA: ${{ inputs.website_sha }}
-        run: |
-          cd site
-          built=$(git rev-parse HEAD)
-          git fetch --quiet origin "$WEBSITE_SHA" || true
-          if git merge-base --is-ancestor "$WEBSITE_SHA" HEAD 2>/dev/null; then
-            echo "Building website $built, which includes $WEBSITE_SHA."
-          else
-            echo "::error::Website main ($built) doesn't include $WEBSITE_SHA, which asked for this deploy."
-            exit 1
-          fi
-          echo "Built website \`$built\` (requested by \`$WEBSITE_SHA\`)." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Check out the games repository (LICENSE.md and CREDITS.md)
         uses: actions/checkout@v7
@@ -87,7 +54,7 @@ jobs:
           cache: npm
           cache-dependency-path: site/package-lock.json
 
-      - name: Build the site from the submodule
+      - name: Build the site
         run: |
           cd site
           npm ci

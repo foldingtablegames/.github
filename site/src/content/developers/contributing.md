@@ -35,4 +35,4 @@ The brand lives in `assets/brand`: the mark (a Table Red tabletop over crossed I
 Type is Inter Tight Semibold for display (−2% tracking, sentence case, flush left) and Inter for text, both under the SIL Open Font License.
 
 ## This website
-This site lives at [foldingtablegames/website](https://github.com/foldingtablegames/website). Game rules and these developer pages are Markdown files in `src/content/`; the license and credits pages are rebuilt from the cards repository on every deploy.
+This site lives in the [`site/` folder of foldingtablegames/.github](https://github.com/foldingtablegames/.github/tree/main/site). Game rules and these developer pages are Markdown files in `site/src/content/`, and every merge to `main` there publishes the site; the license and credits pages are rebuilt from the cards repository on every deploy.

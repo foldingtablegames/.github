@@ -2,7 +2,8 @@
 
 The website for [Folding Table Games](https://github.com/foldingtablegames/cards):
 game rules, the player guide, developer docs, and the project's license and
-credits. It links to the games themselves at
+credits. It lives in the `site/` folder of the organization's `.github`
+repository. It links to the games themselves at
 <https://foldingtable.cards/>.
 
 ## Build
@@ -10,8 +11,9 @@ credits. It links to the games themselves at
 Needs Node 20 or later.
 
 ```sh
+cd site
 npm ci
-node build.mjs --cards ../cards   # path to a checkout of foldingtablegames/cards
+node build.mjs --cards ../../cards   # path to a checkout of foldingtablegames/cards
 npx serve _site
 ```
 
@@ -38,26 +40,16 @@ build, so they always match the code.
 
 ## Deploy
 
-The public site at <https://foldingtable.games> is built and published by
-the **Deploy the Folding Table Games site** workflow in
-[`foldingtablegames/.github`](https://github.com/foldingtablegames/.github),
-which pulls this repository in as its `site` submodule. It runs daily, by
-hand, and on every push to `main` here:
-`.github/workflows/deploy-site.yml` starts it and passes the merged commit.
+The public site at <https://foldingtable.games> is built and published to
+GitHub Pages by `.github/workflows/deploy.yml` at the root of this
+repository (**Deploy the Folding Table Games site**). It runs on every push
+to `main` that touches `site/`, the workflow or `profile/`, once a day (the
+license and credits pages are re-rendered from the cards repository, so they
+can go stale), and by hand from the Actions tab. No tokens or secrets are
+needed.
 
-That needs one repository secret, `FTG_DEPLOY_TOKEN`: a fine-grained
-personal access token with
-
-- **Resource owner:** `foldingtablegames`
-- **Repository access:** only `foldingtablegames/.github`
-- **Repository permissions:** Actions, Read and write (Metadata, Read-only,
-  is added automatically)
-
-Add it under **Settings → Secrets and variables → Actions → New repository
-secret**. When the token expires, replace the secret with a new one.
-
-`.github/workflows/pages.yml` only publishes a redirect from this
-repository's retired Pages address to the new site.
+This folder used to be its own repository, foldingtablegames/website; its
+history was merged in here, so `git log site/` shows it.
 
 ## Design
 
