@@ -38,10 +38,26 @@ build, so they always match the code.
 
 ## Deploy
 
-`.github/workflows/pages.yml` builds and publishes to GitHub Pages on every
-push to `main`, weekly, on manual runs, and on a `cards-updated`
-`repository_dispatch` event. In **Settings → Pages**, set **Source** to
-**GitHub Actions**.
+The public site at <https://foldingtable.games> is built and published by
+the **Deploy the Folding Table Games site** workflow in
+[`foldingtablegames/.github`](https://github.com/foldingtablegames/.github),
+which pulls this repository in as its `site` submodule. It runs daily, by
+hand, and on every push to `main` here:
+`.github/workflows/deploy-site.yml` starts it and passes the merged commit.
+
+That needs one repository secret, `FTG_DEPLOY_TOKEN`: a fine-grained
+personal access token with
+
+- **Resource owner:** `foldingtablegames`
+- **Repository access:** only `foldingtablegames/.github`
+- **Repository permissions:** Actions, Read and write (Metadata, Read-only,
+  is added automatically)
+
+Add it under **Settings → Secrets and variables → Actions → New repository
+secret**. When the token expires, replace the secret with a new one.
+
+`.github/workflows/pages.yml` only publishes a redirect from this
+repository's retired Pages address to the new site.
 
 ## Design
 
