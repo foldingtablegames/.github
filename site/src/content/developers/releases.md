@@ -42,8 +42,8 @@ git push origin v0.2.0-rc1
 Pushing a release candidate tag runs the [Deploy release candidate](https://github.com/foldingtablegames/cards/blob/main/.github/workflows/deploy-rc.yml) workflow:
 
 1. It checks that the tag is on `staging/vX.Y.Z`, that `VERSION` there says `X.Y.Z`, and that `vX.Y.Z` isn't released yet.
-2. It waits two minutes, so tags pushed back-to-back are batched: a newer tag cancels the older run, and only the newest candidate is built and deployed.
-3. It builds the image on GitHub's runners, pushes it to `ghcr.io/foldingtablegames/cards` as `rc` and as the tag's name, and deploys it to the CapRover app behind [rc.foldingtable.cards](https://rc.foldingtable.cards) through the `staging` environment.
+2. It waits for the `staging` environment's wait timer (five minutes), so tags pushed back-to-back are batched: a newer tag cancels the older run, and only the newest candidate is built and deployed.
+3. It then builds the image on GitHub's runners, pushes it to `ghcr.io/foldingtablegames/cards` as `rc` and as the tag's name, and deploys it to the CapRover app behind [rc.foldingtable.cards](https://rc.foldingtable.cards) through the `staging` environment.
 4. It waits for `/api/health` to answer before it passes.
 
 Merging into a staging branch deploys nothing by itself. Only a tag does.
