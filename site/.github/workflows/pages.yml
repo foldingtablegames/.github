@@ -1,0 +1,40 @@
+# The Folding Table Games site moved to the organization's apex site,
+# served by foldingtablegames/.github from the `site` submodule. This
+# repository's Pages copy (this /website/ path) is retired: it serves a
+# path-preserving redirect so old links keep working.
+#
+# See redirect/index.html and redirect/404.html.
+name: Redirect the retired /website/ Pages site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: redirect
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
