@@ -24,6 +24,15 @@ cards repository's `main` branch.
 | --- | --- | --- |
 | `PLAY_URL` | `https://foldingtable.cards/` | Where "Play now" goes |
 | `SITE_URL` | unset | Public base URL, for canonical links, social cards and the 404 page |
+| `SITE_PDFS` | unset | `1` links the PDF copies of the rules and player guide; then run `node pdf.mjs` to print them |
+
+### PDFs
+
+`node pdf.mjs`, run after a build, prints each game's rules, every game's
+rules together (`games/all.html`) and the player guide (`guide/all.html`) to
+PDF files in `_site/` with headless Chrome. It uses `$CHROME`, or Google
+Chrome or Chromium from the `PATH`. The deploy workflow runs it on GitHub's
+runners, which come with Chrome.
 
 ## Content
 
@@ -34,6 +43,7 @@ cards repository's `main` branch.
 | `src/content/developers/*.md` | Developer docs: code, hosting and releases. Front matter adds `group` (`Build`, `Host` or `Project`), which sets the heading it is listed under |
 | `src/assets/` | Stylesheet, brand fonts (Inter, Inter Tight; SIL OFL), icons and logos |
 | `build.mjs` | Renders everything into `_site/` with [marked](https://github.com/markedjs/marked) (MIT) |
+| `pdf.mjs` | Prints the PDF copies of the rules and the player guide |
 
 The player guide and the developer docs share one sidebar, players first, so
 they read as one set of docs. The license, credits and privacy pages are

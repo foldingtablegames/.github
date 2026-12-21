@@ -36,6 +36,10 @@ const config = {
   siteUrl: (process.env.SITE_URL || '').replace(/\/$/, ''),
   cardsDir: argValue('--cards') || process.env.CARDS_DIR,
   year: new Date().getUTCFullYear(),
+  // Link the PDF copies of the rules and the player guide. The deploy
+  // workflow sets this and makes the PDFs with pdf.mjs after the build
+  // (cards#86); a local build leaves the links out.
+  pdfs: process.env.SITE_PDFS === '1',
 };
 
 // Games that are on the roadmap but not playable yet.
@@ -135,7 +139,7 @@ const nav = [
   ['Privacy', 'privacy.html', 'privacy'],
 ];
 
-function layout({ file, title, description, section, body }) {
+function layout({ file, title, description, section, body, noindex = false }) {
   const depth = file.split('/').length - 1;
   const r = (p) => '../'.repeat(depth) + p;
   const fullTitle = title ? `${title} · Folding Table Games` : 'Folding Table Games · Classic card games in your browser';
@@ -149,7 +153,7 @@ function layout({ file, title, description, section, body }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(desc)}">
-<meta name="theme-color" content="#F1EEE7" media="(prefers-color-scheme: light)">
+${noindex ? '<meta name="robots" content="noindex">\n' : ''}<meta name="theme-color" content="#F1EEE7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1A1917" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <script>try{var t=localStorage.getItem('ftg.site.theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -363,12 +367,27 @@ function buildGames(games) {
   const ordered = byFamily.flatMap(([, l]) => l);
 
   // Index
-  const indexBody = byFamily
+  const offline = `<p class="offline">To print the rules or keep them offline, ${config.pdfs
+    ? 'download <a href="folding-table-rules.pdf" download>every game\'s rules as one PDF</a>, or open a game for its own PDF.'
+    : 'open <a href="all.html">every game\'s rules on one page</a> and print it.'}</p>`;
+  const indexBody = offline + byFamily
     .map(([f, l]) => `<h2 id="${slugify(f)}">${esc(f)}</h2><ul class="card-list">${l
       .map((g) => `<li><a href="${g.slug}.html"><strong>${esc(g.title)}</strong><span>${esc(g.summary)}</span><small>${esc(g.players)}</small></a></li>`)
       .join('')}</ul>`)
     .join('\n') +
     `<h2 id="coming-next">Coming next</h2><ul class="card-list">${comingSoon.map(([n, f]) => `<li><a href="../developers/roadmap.html"><strong>${esc(n)}</strong><span>${esc(f)}</span><small>On the roadmap</small></a></li>`).join('')}</ul>`;
+  // Every game's rules on one page, for printing and for the all-rules PDF
+  // (cards#86). Not linked from the menus; search engines skip it.
+  const allRules = ordered.map((g) => {
+    const md = markdown();
+    return `<section class="print-game"><h1>${esc(g.title)}</h1><p class="summary">${esc(g.summary)}</p><p class="print-facts">${esc(g.players)} · ${esc(g.family)}</p>${md.render(g.body)}</section>`;
+  }).join('\n');
+  emit('games/all.html', layout({
+    file: 'games/all.html', title: 'All rules', section: 'games', noindex: true,
+    description: 'Every game\'s rules in Folding Table, on one page for printing.',
+    body: `<div class="wrap"><article class="prose print-book"><section class="print-cover"><h1>Folding Table rules</h1><p class="summary">How every game is dealt, played and scored, exactly as Folding Table plays it. From ${esc(config.siteUrl || 'foldingtable.games')}.</p></section>${allRules}</article></div>`,
+  }));
+
   emit('games/index.html', layout({
     file: 'games/index.html', title: 'Games', section: 'games',
     description: 'Rules for every game in Folding Table: trick-taking, rummy, poker, cribbage, solitaire and more.',
@@ -380,7 +399,7 @@ function buildGames(games) {
   ordered.forEach((g, i) => {
     const md = markdown();
     const html = md.render(g.body);
-    const extra = `<div class="play-line"><a class="btn" href="${esc(config.playUrl)}">Play ${esc(g.title)} ${arrow}</a><a class="btn ghost" href="../guide/index.html">Player guide</a></div>` +
+    const extra = `<div class="play-line"><a class="btn" href="${esc(config.playUrl)}">Play ${esc(g.title)} ${arrow}</a><a class="btn ghost" href="../guide/index.html">Player guide</a>${config.pdfs ? `<a class="btn ghost" href="${g.slug}.pdf" download>Download PDF</a>` : ''}</div>` +
       sourceLinks(`games/${g.slug}.md`, [engineLink(g)]) + pager(ordered, i);
     emit(`games/${g.slug}.html`, layout({
       file: `games/${g.slug}.html`, title: `${g.title} rules`, section: 'games', description: `${g.title}: ${g.summary} How to play ${g.title} in Folding Table.`,
@@ -422,12 +441,24 @@ function buildDocSection({ dir, title, summary, list, intro, outro = '', key, si
       return `<h2 id="${id}">${esc(label)}</h2>${cards(items)}`;
     }).join('\n')
     : cards(list);
-  const indexHtml = `${intro}${listHtml}${outro}`;
+  const offline = key !== 'guide' ? '' : `<p class="offline">To print the guide or keep it offline, ${config.pdfs
+    ? '<a href="player-guide.pdf" download>download it as a PDF</a>'
+    : 'open <a href="all.html">the whole guide on one page</a> and print it'}.</p>`;
+  const indexHtml = `${intro}${offline}${listHtml}${outro}`;
   emit(`${dir}/index.html`, layout({
     file: `${dir}/index.html`, title, section: key, description: summary,
     body: pageHead({ crumbs: '<a href="../index.html">Home</a>', title: esc(title), summary: esc(summary) }) +
       docPage({ sidebar: sidebar(`${dir}/index.html`), html: indexHtml, headings: indexHeadings }),
   }));
+
+  // The player guide on one page, for printing and its PDF (cards#86).
+  if (key === 'guide') {
+    const all = list.map((p) => `<section class="print-game"><h1>${esc(p.title)}</h1><p class="summary">${esc(p.summary)}</p>${markdown().render(p.body)}</section>`).join('\n');
+    emit(`${dir}/all.html`, layout({
+      file: `${dir}/all.html`, title: `${title}, all pages`, section: key, noindex: true, description: summary,
+      body: `<div class="wrap"><article class="prose print-book"><section class="print-cover"><h1>Folding Table ${esc(title.toLowerCase())}</h1><p class="summary">${esc(summary)}</p></section>${all}</article></div>`,
+    }));
+  }
 
   list.forEach((p, i) => {
     const md = markdown();

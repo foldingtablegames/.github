@@ -411,8 +411,33 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 600; letter-spacing: 
   .hero-meta .col, .hero-meta .cta, .family, .principle, .site-footer .f-col { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* ---- Printing and PDFs (cards#86) ---- */
+/* The all-rules and whole-guide pages: one long page on screen, one game
+   or guide page per sheet when printed. */
+.print-book { max-width: 72ch; margin: 0 auto; padding: clamp(32px, 5vw, 72px) 0; }
+.print-book h1 { font: 600 clamp(40px, 5vw, 72px)/0.95 var(--display); letter-spacing: -0.04em; margin: 0 0 12px; }
+.print-book .summary { font: 400 21px/1.35 var(--display); color: var(--graphite); margin: 0 0 6px; }
+.print-book .print-facts { font-size: 14px; color: var(--graphite); }
+.print-game { margin-top: 72px; padding-top: 24px; border-top: 3px solid var(--ink); }
+.offline { color: var(--graphite); }
+
 @media print {
-  .site-header .nav, .site-header .play, .sidebar, .toc, .site-footer, .play-line, .source-links { display: none; }
-  body { background: #fff; }
-  .prose { grid-column: 1 / -1; }
+  @page { margin: 16mm 14mm; }
+  .skip, .site-header .head-links, .sidebar, .toc, .site-footer, .play-line, .source-links, .pager, .offline { display: none !important; }
+  body { background: #fff; color: #000; font-size: 11pt; line-height: 1.45; }
+  .site-header .grid { padding-top: 0; padding-bottom: 8px; }
+  .page-head .grid, .doc .grid { display: block; padding-top: 12px; padding-bottom: 12px; }
+  .page-head h1 { font-size: 34pt; }
+  .page-head .summary { font-size: 14pt; }
+  .page-head .crumbs { display: none; }
+  .facts { margin-top: 10px; }
+  .prose, .print-book { max-width: none; padding: 0; }
+  .prose h2 { font-size: 17pt; margin-top: 1.4em; }
+  .prose h3 { font-size: 13pt; }
+  .prose a, .prose a:not(.btn, .card-list a, .pager a) { color: inherit; text-decoration: none; }
+  h1, h2, h3 { break-after: avoid; page-break-after: avoid; }
+  table, pre, figure, li, .callout { break-inside: avoid; page-break-inside: avoid; }
+  .print-cover { padding-top: 30vh; }
+  .print-game { break-before: page; page-break-before: always; margin-top: 0; border-top: 0; padding-top: 0; }
+  .print-book h1 { font-size: 30pt; }
 }

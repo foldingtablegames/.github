@@ -9,12 +9,18 @@
 # re-rendered from the cards repository, so they can go stale), and
 # manually. Everything it needs is in this repository or public, so it
 # uses only the built-in GITHUB_TOKEN.
+#
+# Pull requests that touch the site run the build (PDFs included) without
+# deploying, so a broken build shows on the PR. The built site, PDFs and
+# all, is attached to the run as the github-pages artifact.
 name: Deploy the Folding Table Games site
 
 on:
   push:
     branches: [main]
     paths: ['.github/workflows/deploy.yml', 'site/**', 'profile/**']
+  pull_request:
+    paths: ['.github/workflows/deploy.yml', 'site/**']
   schedule:
     - cron: "23 7 * * *"
   workflow_dispatch:
@@ -28,9 +34,11 @@ permissions:
 # rather than cancelling it, so a Pages deployment is never cut off
 # halfway; if several runs pile up, only the newest waits, and it builds the
 # newest main, so nothing is lost.
+# Pull request builds have a group of their own, so they never hold up a
+# deploy, and a newer push to the same PR replaces an older build.
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('pages-pr-{0}', github.ref) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -64,6 +72,28 @@ jobs:
           # canonical/OG URLs use it; "Play now" goes to the app.
           SITE_URL: https://foldingtable.games
           PLAY_URL: https://foldingtable.cards/
+          # Link the PDF copies, which the next step prints (cards#86).
+          SITE_PDFS: '1'
+
+      - name: Print the rules and the player guide as PDFs
+        id: pdfs
+        # The runner's Google Chrome prints each page (see site/pdf.mjs).
+        # On main, a failure here must not stop the site from deploying:
+        # the next step rebuilds it without the PDF links instead.
+        continue-on-error: ${{ github.event_name != 'pull_request' }}
+        run: |
+          cd site
+          node pdf.mjs
+
+      - name: Rebuild without PDF links
+        if: steps.pdfs.outcome == 'failure'
+        run: |
+          echo "::warning::The PDFs could not be printed, so this deploy has no PDF links. See the step above."
+          cd site
+          node build.mjs --cards ../_cards
+        env:
+          SITE_URL: https://foldingtable.games
+          PLAY_URL: https://foldingtable.cards/
 
       - uses: actions/upload-pages-artifact@v5
         with:
@@ -71,6 +101,7 @@ jobs:
 
   deploy:
     needs: build
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
