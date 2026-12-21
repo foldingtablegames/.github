@@ -2,6 +2,7 @@
 title: Server API
 summary: The JSON endpoints and WebSocket messages the room server speaks.
 order: 40
+group: Build
 ---
 The room server is a Dart [shelf](https://pub.dev/packages/shelf) app. All responses are JSON and allow requests from any origin, so a web app hosted elsewhere can use it.
 
@@ -20,7 +21,7 @@ The room server is a Dart [shelf](https://pub.dev/packages/shelf) app. All respo
 The token returned when a name is claimed is the player's secret for that device; the server stores only its hash. Every signed-in device gets its own token.
 
 ## Optional accounts
-Passkeys, recovery codes, device linking, an optional recovery email, profiles, friends, data export and deletion have their own endpoints, all JSON `POST`s that take `name` and `token` when they need a signed-in player. The full table, with the passkey (WebAuthn) details and server settings, is in [docs/accounts.md](https://github.com/foldingtablegames/cards/blob/main/docs/accounts.md). What they store is set out in the [privacy policy](../privacy.html).
+Passkeys, recovery codes, device linking, an optional recovery email, profiles, friends, data export and deletion have their own endpoints, all JSON `POST`s that take `name` and `token` when they need a signed-in player. The full table, with the passkey (WebAuthn) details and server settings, is in [plans/accounts.md](https://github.com/foldingtablegames/cards/blob/main/plans/accounts.md) in the cards repository. What they store is set out in the [privacy policy](../privacy.html).
 
 | Path | What it does |
 | --- | --- |

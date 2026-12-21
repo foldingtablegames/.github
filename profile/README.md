@@ -26,10 +26,9 @@ table today, from Bridge to Go Fish.
 | --- | --- |
 | [foldingtable.games](https://foldingtable.games) | The project home page |
 | [foldingtable.cards](https://foldingtable.cards/) | Play Folding Table in your browser |
-| [docs.foldingtable.cards](https://docs.foldingtable.cards/) | Documentation: self-hosting and CapRover deployment |
-| [Player guide](https://foldingtable.games/guide/) | Getting started, playing online, names and ratings |
+| [Player guide](https://foldingtable.games/guide/) | Getting started, playing online, names, accounts, cards and table, questions and answers |
 | [Games](https://foldingtable.games/games/) | How every game is dealt, played and scored |
-| [Developer docs](https://foldingtable.games/developers/) | Architecture, the `CardGame` interface, the server API, self-hosting |
+| [Developer docs](https://foldingtable.games/developers/) | Architecture, the `CardGame` interface, the server API, self-hosting, CapRover, releases and the roadmap |
 
 ## Repositories
 

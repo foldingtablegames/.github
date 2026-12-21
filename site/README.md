@@ -1,8 +1,8 @@
 # Folding Table Games website
 
-The website for [Folding Table Games](https://github.com/foldingtablegames/cards):
-game rules, the player guide, developer docs, and the project's license and
-credits. It lives in the `site/` folder of the organization's `.github`
+The website for [Folding Table Games](https://github.com/foldingtablegames/cards),
+and the one home for all of its documentation: game rules, the player guide,
+the developer docs, and the project's license, credits and privacy policy. It lives in the `site/` folder of the organization's `.github`
 repository. It links to the games themselves at
 <https://foldingtable.cards/>.
 
@@ -30,13 +30,19 @@ cards repository's `main` branch.
 | Path | What it is |
 | --- | --- |
 | `src/content/games/*.md` | One rules page per game. Front matter: `title`, `family`, `players`, `rated`, `summary`, `order` |
-| `src/content/guide/*.md` | Player guide |
-| `src/content/developers/*.md` | Developer docs |
+| `src/content/guide/*.md` | Player guide, written for people who just want to play. Front matter: `title`, `summary`, `order` |
+| `src/content/developers/*.md` | Developer docs: code, hosting and releases. Front matter adds `group` (`Build`, `Host` or `Project`), which sets the heading it is listed under |
 | `src/assets/` | Stylesheet, brand fonts (Inter, Inter Tight; SIL OFL), icons and logos |
 | `build.mjs` | Renders everything into `_site/` with [marked](https://github.com/markedjs/marked) (MIT) |
 
-The license and credits pages are rendered from the cards repository on every
-build, so they always match the code.
+The player guide and the developer docs share one sidebar, players first, so
+they read as one set of docs. The license, credits and privacy pages are
+rendered from the cards repository on every build, so they always match the
+code.
+
+docs.foldingtable.cards, which used to carry the self-hosting and CapRover
+pages, now only redirects here (it is built from `docs/` in the cards
+repository).
 
 ## Deploy
 

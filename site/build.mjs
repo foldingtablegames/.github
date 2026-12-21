@@ -2,8 +2,9 @@
 //
 //   node build.mjs [--cards <path to a checkout of foldingtablegames/cards>]
 //
-// Pages come from Markdown in src/content (game rules, the player guide and
-// the developer docs). The license and credits pages are rendered from
+// Pages come from Markdown in src/content: game rules, the player guide and
+// the developer docs. This site is the one home for all Folding Table
+// documentation; the player guide and developer docs share one sidebar. The license and credits pages are rendered from
 // LICENSE.md and CREDITS.md in the cards repository, so they always match the
 // code. Every link is relative, so the site works at any base path
 // (the Folding Table Games domain, served from the
@@ -182,8 +183,8 @@ ${body}
 <footer class="site-footer">
   <div class="wrap grid">
     <div class="f-brand">${mark('#F1EEE7', '#A9554A')}<p>Classic card games for the folding table. Free software, no account needed, and your details are never shared or sold.</p></div>
-    <div class="f-col"><h2>Play</h2><ul><li><a href="${esc(config.playUrl)}">Open Folding Table</a></li><li><a href="${r('games/index.html')}">All games</a></li><li><a href="${r('guide/index.html')}">Player guide</a></li></ul></div>
-    <div class="f-col"><h2>Build</h2><ul><li><a href="${r('developers/index.html')}">Developer docs</a></li><li><a href="${r('developers/server-api.html')}">Server API</a></li><li><a href="${r('developers/self-hosting.html')}">Self-hosting</a></li></ul></div>
+    <div class="f-col"><h2>Play</h2><ul><li><a href="${esc(config.playUrl)}">Open Folding Table</a></li><li><a href="${r('games/index.html')}">All games</a></li><li><a href="${r('guide/index.html')}">Player guide</a></li><li><a href="${r('guide/faq.html')}">Questions and answers</a></li></ul></div>
+    <div class="f-col"><h2>Build</h2><ul><li><a href="${r('developers/index.html')}">Developer docs</a></li><li><a href="${r('developers/self-hosting.html')}">Self-hosting</a></li><li><a href="${r('developers/roadmap.html')}">Roadmap</a></li></ul></div>
     <div class="f-col"><h2>Source</h2><ul><li><a href="${config.cardsRepo}">Games repository</a></li><li><a href="${config.cardsRepo}/issues">Report a bug</a></li><li><a href="${config.siteRepo}">This website</a></li></ul></div>
     <div class="f-col"><h2>Legal</h2><ul><li><a href="${r('license.html')}">License (GPL-3.0)</a></li><li><a href="${r('credits.html')}">Credits</a></li><li><a href="${r('privacy.html')}">Privacy policy</a></li></ul></div>
     <div class="f-legal"><span>Folding Table Games is free software, licensed under the GNU GPL v3.0 or later.</span><span>Set in Inter and Inter Tight.</span></div>
@@ -334,7 +335,7 @@ function buildGames(games) {
       .map((g) => `<li><a href="${g.slug}.html"><strong>${esc(g.title)}</strong><span>${esc(g.summary)}</span><small>${esc(g.players)}</small></a></li>`)
       .join('')}</ul>`)
     .join('\n') +
-    `<h2 id="coming-next">Coming next</h2><ul class="card-list">${comingSoon.map(([n, f]) => `<li><a href="${config.cardsRepo}#roadmap"><strong>${esc(n)}</strong><span>${esc(f)}</span><small>On the roadmap</small></a></li>`).join('')}</ul>`;
+    `<h2 id="coming-next">Coming next</h2><ul class="card-list">${comingSoon.map(([n, f]) => `<li><a href="../developers/roadmap.html"><strong>${esc(n)}</strong><span>${esc(f)}</span><small>On the roadmap</small></a></li>`).join('')}</ul>`;
   emit('games/index.html', layout({
     file: 'games/index.html', title: 'Games', section: 'games',
     description: 'Rules for every game in Folding Table: trick-taking, rummy, poker, cribbage, solitaire and more.',
@@ -358,18 +359,40 @@ function buildGames(games) {
   });
 }
 
-function buildDocSection({ dir, title, summary, list, intro, key }) {
-  const groups = [[title, [['Overview', 'index.html'], ...list.map((p) => [p.title, `${p.slug}.html`])]]];
-  const crossLinks = key === 'guide'
-    ? [['Developers', [['Developer docs', '../developers/index.html']]]]
-    : [['Players', [['Player guide', '../guide/index.html']]]];
-  const allGroups = [...groups, ...crossLinks];
+// The player guide and the developer docs share one sidebar, players first,
+// so the documentation reads as one set. Every page using it sits one folder
+// deep (guide/ or developers/), so links go up a level.
+const devGroups = [
+  ['Build', 'Build and extend'],
+  ['Host', 'Host your own'],
+  ['Project', 'Project and releases'],
+];
 
-  const indexHtml = `${intro}<ul class="card-list">${list.map((p) => `<li><a href="${p.slug}.html"><strong>${esc(p.title)}</strong><span>${esc(p.summary)}</span></a></li>`).join('')}</ul>`;
+function docsSidebar(guide, devs, current) {
+  const groups = [
+    ['Player guide', [['Overview', 'guide/index.html'], ...guide.map((p) => [p.title, `guide/${p.slug}.html`]), ['Game rules', 'games/index.html']]],
+    ['Developers', [['Overview', 'developers/index.html'], ...devs.map((p) => [p.title, `developers/${p.slug}.html`])]],
+  ];
+  return sectionSidebar(groups, current, '../');
+}
+
+function buildDocSection({ dir, title, summary, list, intro, outro = '', key, sidebar, grouped }) {
+  const cards = (items) => `<ul class="card-list">${items.map((p) => `<li><a href="${p.slug}.html"><strong>${esc(p.title)}</strong><span>${esc(p.summary)}</span></a></li>`).join('')}</ul>`;
+  const indexHeadings = [];
+  const listHtml = grouped
+    ? grouped.map(([g, label]) => {
+      const items = list.filter((p) => p.group === g);
+      if (!items.length) return '';
+      const id = slugify(label);
+      indexHeadings.push({ id, text: label });
+      return `<h2 id="${id}">${esc(label)}</h2>${cards(items)}`;
+    }).join('\n')
+    : cards(list);
+  const indexHtml = `${intro}${listHtml}${outro}`;
   emit(`${dir}/index.html`, layout({
     file: `${dir}/index.html`, title, section: key, description: summary,
     body: pageHead({ crumbs: '<a href="../index.html">Home</a>', title: esc(title), summary: esc(summary) }) +
-      docPage({ sidebar: sectionSidebar(allGroups, 'index.html'), html: indexHtml, headings: [] }),
+      docPage({ sidebar: sidebar(`${dir}/index.html`), html: indexHtml, headings: indexHeadings }),
   }));
 
   list.forEach((p, i) => {
@@ -378,7 +401,7 @@ function buildDocSection({ dir, title, summary, list, intro, key }) {
     emit(`${dir}/${p.slug}.html`, layout({
       file: `${dir}/${p.slug}.html`, title: p.title, section: key, description: p.summary,
       body: pageHead({ crumbs: `<a href="../index.html">Home</a> / <a href="index.html">${esc(title)}</a>`, title: esc(p.title), summary: esc(p.summary) }) +
-        docPage({ sidebar: sectionSidebar(allGroups, `${p.slug}.html`), html, headings: md.headings, extra: pager(list, i) }),
+        docPage({ sidebar: sidebar(`${dir}/${p.slug}.html`), html, headings: md.headings, extra: pager(list, i) }),
     }));
   });
 }
@@ -441,7 +464,7 @@ async function buildPrivacy(legalSidebar) {
 
 function build404() {
   // 404.html is served from any path, so it can't use relative links.
-  const base = config.siteUrl ? config.siteUrl + '/' : '/website/';
+  const base = config.siteUrl ? config.siteUrl + '/' : '/';
   const html = layout({
     file: '404.html', title: 'Not found',
     body: pageHead({ crumbs: `<a href="${base}">Home</a>`, title: 'Misdealt.', summary: 'That page isn\'t on the table.' }) +
@@ -458,19 +481,22 @@ async function main() {
 
   const games = await loadSection('games');
   const guide = await loadSection('guide');
-  const devs = await loadSection('developers');
+  const devRank = (p) => { const i = devGroups.findIndex(([g]) => g === p.group); return i < 0 ? devGroups.length : i; };
+  const devs = (await loadSection('developers')).sort((a, b) => devRank(a) - devRank(b));
+  const sidebar = (current) => docsSidebar(guide, devs, current);
 
   buildHome(games);
   buildGames(games);
   buildDocSection({
-    dir: 'guide', key: 'guide', title: 'Player guide', list: guide,
-    summary: 'Getting started, playing online, and how names and ratings work.',
+    dir: 'guide', key: 'guide', title: 'Player guide', list: guide, sidebar,
+    summary: 'Everything you need to play: getting started, playing online, names, accounts and your cards and table.',
     intro: `<p>Folding Table runs in your browser with nothing to install. These pages cover everything outside the rules of each game. For those, see <a href="../games/index.html">Games</a>.</p><p><a class="btn small" href="${esc(config.playUrl)}">Open Folding Table ${arrow}</a></p>`,
+    outro: `<div class="callout docs-handoff"><h2>Building, hosting or contributing?</h2><p>How Folding Table is built, how to run your own server, the server API and how releases work are in the <a href="../developers/index.html">developer docs</a>.</p></div>`,
   });
   buildDocSection({
-    dir: 'developers', key: 'developers', title: 'Developer docs', list: devs,
-    summary: 'How Folding Table is built, how to run it, and how to add a game.',
-    intro: `<p>Folding Table is a Dart and Flutter monorepo at <a href="${config.cardsRepo}">foldingtablegames/cards</a>: rules engines, computer players, a room server and the app. It's free software under the GPL v3 or later, and contributions are welcome.</p>`,
+    dir: 'developers', key: 'developers', title: 'Developer docs', list: devs, sidebar, grouped: devGroups,
+    summary: 'How Folding Table is built, how to run and host it, and how changes are released.',
+    intro: `<p>Folding Table is a Dart and Flutter monorepo at <a href="${config.cardsRepo}">foldingtablegames/cards</a>: rules engines, computer players, a room server and the app. It's free software under the GPL v3 or later, and contributions are welcome.</p><p>Looking for how to play? The <a href="../guide/index.html">player guide</a> covers that.</p>`,
   });
   await buildLegal();
   build404();

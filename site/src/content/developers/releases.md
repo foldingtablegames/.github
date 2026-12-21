@@ -2,6 +2,7 @@
 title: Branches and releases
 summary: Staging branches, release candidates, the rc site and final releases.
 order: 65
+group: Project
 ---
 Folding Table ([foldingtablegames/cards](https://github.com/foldingtablegames/cards)) ships through one staging branch per version. Release candidates from that branch are deployed to [rc.foldingtable.cards](https://rc.foldingtable.cards) for testing, and only a finished candidate is merged into `main` as a release.
 
@@ -56,6 +57,16 @@ CapRover pulls the image from GitHub's container registry, so the `ghcr.io/foldi
 3. Once the pull request is approved, merge it with a merge commit.
 4. The [Release](https://github.com/foldingtablegames/cards/blob/main/.github/workflows/release.yml) workflow tags the merge `vX.Y.Z`, publishes the GitHub release, and opens `staging/vX.Y.(Z+1)` from `main` for the next version, with `VERSION` bumped. If the next version is a minor or major release, rename that branch on GitHub's Branches page, which also retargets its open pull requests, and bump `VERSION` to match.
 5. It then runs [Deploy production](https://github.com/foldingtablegames/cards/blob/main/.github/workflows/deploy-production.yml), which waits for approval if the `production` environment requires a reviewer. It then takes the image of the last candidate, the build that was tested on the rc site, publishes it as `vX.Y.Z`, `prod` and `latest`, and deploys it to [foldingtable.cards](https://foldingtable.cards). To deploy a release again, run that workflow by hand with the release tag.
+
+## Images and environments
+Every candidate and release is the same Docker image, tagged as it moves along:
+
+| Ref | Image tags | CapRover app (environment) | URL |
+| --- | --- | --- | --- |
+| `vX.Y.Z-rcN` tags | `rc`, `vX.Y.Z-rcN` | rc app (`staging`) | https://rc.foldingtable.cards |
+| `vX.Y.Z` releases | `latest`, `prod`, `vX.Y.Z` | `foldingtable` (`production`) | https://foldingtable.cards |
+
+The image carries its version: the Dockerfile passes `VERSION` to the app and server, and the candidate's tag and commit (build args `FTG_BUILD` and `FTG_COMMIT`, set by the deploy workflows) to the app. The About screen shows them, and `/api/health` reports the server's. Development builds and copies on `rc.`, `beta.`, `dev.` or `staging.` hosts or localhost also show the build in a small label in the bottom-left corner; production, which runs the promoted candidate image unchanged, does not.
 
 ## Urgent fixes
 If the live site needs a fix while the open staging branch holds unfinished work, open a branch `staging/vX.Y.(Z+1)` from `main` for the fix alone, release it the same way, and then merge `main` into the larger staging branch.

@@ -2,8 +2,9 @@
 title: Themes
 summary: Card faces and backs, tables and avatars, and how to make your own.
 order: 35
+group: Build
 ---
-Players pick how the game looks under **Cards and table** (the palette button on the home screen and on every table). A choice has three parts, and each can be swapped on its own:
+Players pick how the game looks under **Cards and table** (the palette button on the home screen and on every table); the player's side of it is in [Cards and table](../guide/cards-and-table.html) in the player guide. A choice has three parts, and each can be swapped on its own:
 
 | Part | Class | What it covers |
 | --- | --- | --- |
