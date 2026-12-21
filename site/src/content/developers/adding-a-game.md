@@ -2,6 +2,7 @@
 title: Adding a game
 summary: Write a CardGame and a Bot, register it, and you're done.
 order: 30
+group: Build
 ---
 ## 1. Write the rules
 Create `packages/ftg_games/lib/src/<game>.dart` with a class that extends `CardGame`:

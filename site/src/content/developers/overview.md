@@ -2,6 +2,7 @@
 title: Architecture
 summary: How the engines, server and app fit together.
 order: 10
+group: Build
 ---
 Folding Table is a Dart and Flutter monorepo, [foldingtablegames/cards](https://github.com/foldingtablegames/cards).
 
@@ -42,7 +43,10 @@ Games that share mechanics share a base class:
 Hearts predates `TrickGame` and keeps its own trick logic. Canasta, Kings Corner, Cribbage and the shedding games stand alone.
 
 ## Open-source engines where the rules are deep
-Texas Hold'em uses [`card_table_engine`](https://pub.dev/packages/card_table_engine) (MIT) for betting, side pots, showdowns, the hand evaluator and its Monte Carlo bots. Ratings use TrueSkill from [`matchmaker`](https://pub.dev/packages/matchmaker) (MIT).
+Texas Hold'em uses [`card_table_engine`](https://pub.dev/packages/card_table_engine) (MIT) for betting, side pots, showdowns, the hand evaluator and its Monte Carlo hand strength estimate. Ratings use TrueSkill from [`matchmaker`](https://pub.dev/packages/matchmaker) (MIT), which handles one-on-one, free-for-all and partnership games alike.
+
+## Computer play styles in poker
+How computer players bet comes from our own `PokerBrain` (`packages/ftg_games/lib/src/poker_brain.dart`), steered by a `PlayStyle` per seat (`play_style.dart`): nine attributes from 0 to 1 in six categories, read from a `.conf` file the server keeps in `DATA_DIR/play-styles.conf` (see [Self-hosting](self-hosting.html#computer-play-styles-in-poker)). A new poker variant only has to work out its hand strength and fill in a `PokerSpot` to get the same styles. Development and release-candidate copies of the app show a **Computer play styles** editor on the game's setup screen for trying styles out.
 
 ## Online play
-The server keeps the real game state and sends each player only their own view. Tables are identified by a 5-letter code. Games in progress live in memory; names, ratings and high scores are saved to one JSON file.
+The server keeps the real game state and sends each player only their own view. Tables are identified by a 5-letter code. Games in progress live in memory; names, ratings and high scores are saved to one JSON file. How this looks to players is in [Playing online](../guide/online-play.html), and the endpoints and messages are in the [Server API](server-api.html).

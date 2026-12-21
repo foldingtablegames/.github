@@ -2,6 +2,7 @@
 title: Contributing
 summary: Issues, pull requests, licensing and the brand.
 order: 60
+group: Project
 ---
 Folding Table Games is free software under the [GNU General Public License v3.0 or later](../license.html). Contributions are welcome.
 
@@ -34,5 +35,7 @@ The brand lives in `assets/brand`: the mark (a Table Red tabletop over crossed I
 
 Type is Inter Tight Semibold for display (−2% tracking, sentence case, flush left) and Inter for text, both under the SIL Open Font License.
 
-## This website
-This site lives in the [`site/` folder of foldingtablegames/.github](https://github.com/foldingtablegames/.github/tree/main/site). Game rules and these developer pages are Markdown files in `site/src/content/`, and every merge to `main` there publishes the site; the license and credits pages are rebuilt from the cards repository on every deploy.
+## These docs
+Every page of documentation, for players and developers alike, lives on this site. Its source is the [`site/` folder of foldingtablegames/.github](https://github.com/foldingtablegames/.github/tree/main/site): game rules, the player guide and these developer pages are Markdown files in `site/src/content/` (`games/`, `guide/` and `developers/`), and every merge to `main` there publishes the site. The license, credits and privacy pages are rebuilt from the cards repository on every deploy.
+
+Player pages go in `guide/`, written for someone who just wants to play. Anything about code, hosting or releases goes in `developers/`. Internal plans and design notes stay in the cards repository's [`plans/`](https://github.com/foldingtablegames/cards/tree/main/plans) folder and are not published.

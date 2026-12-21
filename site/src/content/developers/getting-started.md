@@ -2,6 +2,7 @@
 title: Development setup
 summary: Clone, test, and run the engines, server and app locally.
 order: 20
+group: Build
 ---
 ## Requirements
 - [Flutter](https://docs.flutter.dev/get-started/install) (stable channel), which includes Dart.
