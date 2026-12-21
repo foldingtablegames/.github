@@ -5,6 +5,7 @@ players: 2–6
 rated: Individual
 summary: Dig into the discard pile. Score what you meld.
 order: 130
+source: meld.dart
 ---
 ## Aim
 Score points by melding cards, and race to **500**.

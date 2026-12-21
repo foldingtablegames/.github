@@ -17,6 +17,14 @@
   --red: #A9554A;
   --red-light: #D9897D; /* Table Red lifted for use on Ink */
   --felt: #5A6B5F;
+  /* Dark panels (footer, callouts, code, the Play block) stay dark in both
+     themes, so they have colours of their own. */
+  --panel: #1F1E1C;
+  --on-panel: #F1EEE7;
+  --panel-muted: #A8A39A;
+  --panel-line: #4A4844;
+  --on-panel-soft: #D9D4CA;
+  color-scheme: light;
   --display: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
   --text: "Inter", "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -27,6 +35,48 @@
      at every other crossing, drawn in Paper at low opacity so it reads as
      texture on Ink (and on Table Red) without competing with the text. */
   --card-back: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23F1EEE7' stroke-width='1'%3E%3Cpath d='M0 0L24 24M24 0L0 24' stroke-opacity='.045'/%3E%3Cpath d='M12 7.5L16.5 12L12 16.5L7.5 12Z' stroke-opacity='.06'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* ---- Dark mode (cards#85) ----
+   Follows the device unless the visitor picks a theme with the header
+   button, which sets data-theme on <html> (see theme.js). Ink and Paper
+   swap, surfaces are lifted with darker greys, and the accent is the
+   lighter Table Red so links stay readable. The two blocks below must
+   stay the same. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #F1EEE7;
+  --paper: #1A1917;
+  --chalk: #262522;
+  --stone: #45423D;
+  --graphite: #A9A59D;
+  --red: #D9897D;
+  --panel: #0F0E0D;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --ink: #F1EEE7;
+    --paper: #1A1917;
+    --chalk: #262522;
+    --stone: #45423D;
+    --graphite: #A9A59D;
+    --red: #D9897D;
+    --panel: #0F0E0D;
+  }
+}
+/* Paper is always light: print in the light colours. */
+@media print {
+  :root, :root[data-theme] {
+    color-scheme: light;
+    --ink: #1F1E1C;
+    --paper: #FFFFFF;
+    --chalk: #FAF8F4;
+    --stone: #D9D4CA;
+    --graphite: #6E6B65;
+    --red: #A9554A;
+    --panel: #1F1E1C;
+  }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -66,6 +116,18 @@ a:hover { color: var(--ink); text-decoration-line: underline; text-decoration-co
 .nav a { text-decoration: none; padding: 2px 0; border-bottom: 2px solid transparent; }
 .site-header .play { background: var(--red); color: var(--chalk); padding: 6px 14px; font-weight: 500; text-decoration: none; white-space: nowrap; }
 .site-header .play:hover { background: var(--ink); color: var(--paper); text-decoration: none; outline: 1px solid var(--red); outline-offset: 2px; }
+.theme-toggle { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; flex: none; }
+.theme-toggle svg { width: 20px; height: 20px; }
+.theme-toggle:hover { color: var(--red); }
+.theme-toggle[hidden] { display: none; }
+/* The button shows what a press switches to: a moon on light pages, a sun on dark ones. */
+.theme-toggle .sun { display: none; }
+:root[data-theme="dark"] .theme-toggle .sun { display: block; }
+:root[data-theme="dark"] .theme-toggle .moon { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-toggle .sun { display: block; }
+  :root:not([data-theme="light"]) .theme-toggle .moon { display: none; }
+}
 
 /* Main menu entries. The current section keeps its red rule underneath; on
    hover (or keyboard focus, or an open sub-menu) a pair of Table Red brackets
@@ -197,8 +259,8 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 600; letter-spacing: 
 .block .n { font: 600 15px/1 var(--display); color: var(--red); }
 .block h3 { font-size: clamp(30px, 3vw, 44px); line-height: 1; margin-top: auto; letter-spacing: -0.035em; }
 .block p { margin: 14px 0 0; color: var(--graphite); font-size: 15px; max-width: 32ch; }
-.block.dark { background: var(--ink) var(--card-back); color: var(--paper); box-shadow: none; }
-.block.dark p { color: var(--stone); }
+.block.dark { background: var(--panel) var(--card-back); color: var(--on-panel); box-shadow: none; }
+.block.dark p { color: var(--panel-muted); }
 .block.dark:hover { background-color: var(--red); color: var(--chalk); }
 .block.dark:hover p, .block.dark:hover .n { color: var(--chalk); }
 .block .corner { position: absolute; right: 26px; top: 26px; width: 54px; height: 54px; }
@@ -257,7 +319,7 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 600; letter-spacing: 
 .prose li::marker { color: var(--red); }
 .prose strong { font-weight: 600; }
 .prose code { font: 0.86em/1 var(--mono); background: var(--chalk); box-shadow: inset 0 0 0 1px var(--stone); padding: 0.14em 0.36em; }
-.prose pre { background: var(--ink); color: var(--paper); padding: 18px 20px; overflow-x: auto; font: 14px/1.55 var(--mono); margin: 0 0 1.4em; }
+.prose pre { background: var(--panel); color: var(--on-panel); padding: 18px 20px; overflow-x: auto; font: 14px/1.55 var(--mono); margin: 0 0 1.4em; }
 .prose pre code { background: none; box-shadow: none; padding: 0; font: inherit; color: inherit; }
 .prose table { width: 100%; border-collapse: collapse; margin: 0.6em 0 1.6em; font-size: 15px; display: block; overflow-x: auto; }
 .prose th { text-align: left; font-weight: 500; font-size: 13px; color: var(--graphite); border-bottom: 1px solid var(--ink); padding: 6px 16px 6px 0; vertical-align: bottom; }
@@ -266,6 +328,9 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 600; letter-spacing: 
 .prose hr { border: 0; border-top: 1px solid var(--stone); margin: 2em 0; }
 .prose .play-line { margin-top: 3em; padding-top: 24px; border-top: 1px solid var(--ink); display: flex; gap: 12px; flex-wrap: wrap; }
 
+.source-links { margin-top: 2em; color: var(--graphite); }
+.prose .source-links a:not(.btn) { color: var(--graphite); }
+.prose .source-links a:not(.btn):hover { color: var(--ink); }
 .pager { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter); margin-top: 56px; }
 .pager a { display: block; text-decoration: none; padding-top: 10px; border-top: 1px solid var(--ink); }
 .pager a:hover, .card-list a:hover { text-decoration: none; }
@@ -281,27 +346,27 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 600; letter-spacing: 
 .card-list small { display: block; font-size: 13px; color: var(--red); margin-top: 6px; }
 
 .prose pre.license-text { white-space: pre; overflow-x: auto; font: 12.5px/1.6 var(--mono); background: var(--chalk); box-shadow: inset 0 0 0 1px var(--stone); padding: clamp(16px, 2vw, 24px); color: var(--ink); }
-.callout { background: var(--ink) var(--card-back); color: var(--paper); padding: clamp(22px, 3vw, 36px); margin: 0 0 2em; }
-.callout h2 { border: 0; padding: 0; margin: 0 0 0.5em; color: var(--paper); font-size: 26px; }
-.callout p, .callout li { color: var(--stone); }
+.callout { background: var(--panel) var(--card-back); color: var(--on-panel); padding: clamp(22px, 3vw, 36px); margin: 0 0 2em; }
+.callout h2 { border: 0; padding: 0; margin: 0 0 0.5em; color: var(--on-panel); font-size: 26px; }
+.callout p, .callout li { color: var(--on-panel-soft); }
 .prose .callout a:not(.btn) { color: var(--red-light); }
-.prose .callout a:not(.btn):hover { color: var(--paper); text-decoration-color: var(--red-light); }
+.prose .callout a:not(.btn):hover { color: var(--on-panel); text-decoration-color: var(--red-light); }
 .callout ul { margin-bottom: 0; }
 .prose .docs-handoff { margin: 3em 0 0; }
 
 /* ---- Footer ---- */
-.site-footer { background: var(--ink) var(--card-back); color: var(--paper); font-size: 14px; }
+.site-footer { background: var(--panel) var(--card-back); color: var(--on-panel); font-size: 14px; }
 .site-footer .grid { padding-top: 56px; padding-bottom: 40px; row-gap: 32px; }
-.site-footer a { color: var(--paper); text-decoration: none; }
-.site-footer a:hover { color: var(--paper); text-decoration: underline 1px var(--red-light); }
+.site-footer a { color: var(--on-panel); text-decoration: none; }
+.site-footer a:hover { color: var(--on-panel); text-decoration: underline 1px var(--red-light); }
 .site-footer .f-brand { grid-column: 1 / span 3; }
 .site-footer .f-brand svg { width: 64px; margin-bottom: 14px; }
-.site-footer .f-brand p { margin: 0; color: var(--stone); max-width: 28ch; }
+.site-footer .f-brand p { margin: 0; color: var(--on-panel-soft); max-width: 28ch; }
 .site-footer .f-col { grid-column: span 2; }
-.site-footer .f-col h2 { font: 500 13px/1.3 var(--text); color: #A8A39A; margin: 0 0 10px; padding-top: 10px; border-top: 1px solid #4A4844; }
+.site-footer .f-col h2 { font: 500 13px/1.3 var(--text); color: var(--panel-muted); margin: 0 0 10px; padding-top: 10px; border-top: 1px solid var(--panel-line); }
 .site-footer ul { list-style: none; margin: 0; padding: 0; }
 .site-footer li { margin: 4px 0; }
-.site-footer .f-legal { grid-column: 1 / -1; border-top: 1px solid #4A4844; padding-top: 18px; color: #A8A39A; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.site-footer .f-legal { grid-column: 1 / -1; border-top: 1px solid var(--panel-line); padding-top: 18px; color: var(--panel-muted); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 
 /* ---- Responsive ---- */
 @media (max-width: 1100px) {
@@ -347,7 +412,7 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 600; letter-spacing: 
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media print {
-  .site-header .nav, .site-header .play, .sidebar, .toc, .site-footer, .play-line { display: none; }
+  .site-header .nav, .site-header .play, .sidebar, .toc, .site-footer, .play-line, .source-links { display: none; }
   body { background: #fff; }
   .prose { grid-column: 1 / -1; }
 }

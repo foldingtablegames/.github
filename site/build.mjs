@@ -30,6 +30,9 @@ const config = {
   playUrl: process.env.PLAY_URL || 'https://foldingtable.cards/',
   cardsRepo: 'https://github.com/foldingtablegames/cards',
   siteRepo: 'https://github.com/foldingtablegames/.github/tree/main/site',
+  // Where each page's Markdown lives, for the "Source" links (cards#88).
+  siteSource: 'https://github.com/foldingtablegames/.github/blob/main/site/src/content',
+  siteEdit: 'https://github.com/foldingtablegames/.github/edit/main/site/src/content',
   siteUrl: (process.env.SITE_URL || '').replace(/\/$/, ''),
   cardsDir: argValue('--cards') || process.env.CARDS_DIR,
   year: new Date().getUTCFullYear(),
@@ -102,8 +105,13 @@ function markdown({ rewriteLink = (h) => h } = {}) {
 }
 
 // The mark: a Table Red tabletop over crossed legs (72 x 54 units).
-const mark = (legs = '#1F1E1C', top = '#A9554A', label = '') =>
+// Legs default to the text colour, so the mark follows light and dark mode.
+const mark = (legs = 'currentColor', top = '#A9554A', label = '') =>
   `<svg viewBox="0 0 72 54" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}><rect width="72" height="10" fill="${top}"/><polygon fill="${legs}" points="10,10 20,10 62,54 52,54"/><polygon fill="${legs}" points="52,10 62,10 20,54 10,54"/></svg>`;
+
+// The header's theme button: a moon to switch to dark, a sun to switch to
+// light (cards#85). Feather icons (MIT), drawn in the text colour.
+const themeIcons = '<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M1.5 12H4M20 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></g></svg>';
 
 // Drawn rather than typed: the → glyph sits on the x-height, below the
 // optical centre of the button label.
@@ -141,7 +149,10 @@ function layout({ file, title, description, section, body }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(desc)}">
-<meta name="theme-color" content="#F1EEE7">
+<meta name="theme-color" content="#F1EEE7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1A1917" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem('ftg.site.theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
 ${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n` : ''}<meta property="og:type" content="website">
 <meta property="og:site_name" content="Folding Table Games">
 <meta property="og:title" content="${esc(title || 'Folding Table Games')}">
@@ -158,7 +169,7 @@ ${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n` : ''}<meta pro
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap grid">
-    <a class="brand" href="${r('index.html')}">${mark('#1F1E1C', '#A9554A')}<span>Folding Table Games</span></a>
+    <a class="brand" href="${r('index.html')}">${mark()}<span>Folding Table Games</span></a>
     <div class="head-links">
     <nav class="nav" aria-label="Main">
       ${nav.map(([label, target, key]) => {
@@ -173,6 +184,7 @@ ${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n` : ''}<meta pro
           .join('')}</ul></div>`;
       }).join('\n      ')}
     </nav>
+    <button class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode" hidden>${themeIcons}</button>
     <a class="play" href="${esc(config.playUrl)}">Play now</a>
     </div>
   </div>
@@ -191,6 +203,7 @@ ${body}
   </div>
 </footer>
 <script src="${r('assets/nav.js')}" defer></script>
+<script src="${r('assets/theme.js')}" defer></script>
 </body>
 </html>
 `;
@@ -214,6 +227,26 @@ function docPage({ sidebar, html, headings, extra = '' }) {
   ${toc}
 </div></div>`;
 }
+
+// Links from a page to its own Markdown and, for a game, to the rules engine
+// in the cards repository, so readers can check or improve either
+// (cards#88).
+function sourceLinks(file, code = []) {
+  const links = [
+    [`${config.siteSource}/${file}`, 'Page source'],
+    [`${config.siteEdit}/${file}`, 'Suggest an edit'],
+    ...code,
+  ];
+  return `<p class="source-links"><small>${links.map(([href, label]) => `<a href="${esc(href)}" rel="noopener">${esc(label)}</a>`).join(' · ')}</small></p>`;
+}
+
+// A game's rules engine in the cards repository. Most games live in a file
+// named after the page; a page can name another with `source:` in its front
+// matter (the Rummy family shares meld.dart).
+const engineLink = (g) => {
+  const file = g.source || `${g.slug.replace(/-/g, '_')}.dart`;
+  return [`${config.cardsRepo}/blob/main/packages/ftg_games/lib/src/${file}`, 'Rules engine'];
+};
 
 // ---------------------------------------------------------------- content
 
@@ -347,7 +380,8 @@ function buildGames(games) {
   ordered.forEach((g, i) => {
     const md = markdown();
     const html = md.render(g.body);
-    const extra = `<div class="play-line"><a class="btn" href="${esc(config.playUrl)}">Play ${esc(g.title)} ${arrow}</a><a class="btn ghost" href="../guide/index.html">Player guide</a></div>` + pager(ordered, i);
+    const extra = `<div class="play-line"><a class="btn" href="${esc(config.playUrl)}">Play ${esc(g.title)} ${arrow}</a><a class="btn ghost" href="../guide/index.html">Player guide</a></div>` +
+      sourceLinks(`games/${g.slug}.md`, [engineLink(g)]) + pager(ordered, i);
     emit(`games/${g.slug}.html`, layout({
       file: `games/${g.slug}.html`, title: `${g.title} rules`, section: 'games', description: `${g.title}: ${g.summary} How to play ${g.title} in Folding Table.`,
       body: pageHead({
@@ -401,7 +435,7 @@ function buildDocSection({ dir, title, summary, list, intro, outro = '', key, si
     emit(`${dir}/${p.slug}.html`, layout({
       file: `${dir}/${p.slug}.html`, title: p.title, section: key, description: p.summary,
       body: pageHead({ crumbs: `<a href="../index.html">Home</a> / <a href="index.html">${esc(title)}</a>`, title: esc(p.title), summary: esc(p.summary) }) +
-        docPage({ sidebar: sidebar(`${dir}/${p.slug}.html`), html, headings: md.headings, extra: pager(list, i) }),
+        docPage({ sidebar: sidebar(`${dir}/${p.slug}.html`), html, headings: md.headings, extra: sourceLinks(`${dir}/${p.slug}.md`) + pager(list, i) }),
     }));
   });
 }
