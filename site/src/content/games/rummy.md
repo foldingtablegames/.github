@@ -5,6 +5,7 @@ players: 2–6
 rated: Individual
 summary: Draw, meld sets and runs, lay off, discard.
 order: 120
+source: meld.dart
 ---
 ## Aim
 Be the first to get rid of every card by forming melds.
