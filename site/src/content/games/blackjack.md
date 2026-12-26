@@ -30,4 +30,13 @@ Number cards count their number, and Jacks, Queens and Kings count 10. An **Ace*
 - Tie the dealer and it's a **push**: you get your bet back.
 
 ## The deck
-One 52-card deck, shuffled again when it runs low. There's no insurance and no surrender.
+Standard rules use one 52-card deck, shuffled again when it runs low. There's no insurance and no surrender.
+
+## House rules
+On Blackjack's page, open **House rules** to change the shoe for games against the computer and tables you host. Quick matches always use standard rules.
+
+- **Decks in the shoe**: 1, 2, 4, 6 or 8.
+- **Shuffle**:
+  - **When the shoe runs low** (standard): only when too few cards are left for a round.
+  - **Every hand**: every card goes back in the shoe before each deal.
+  - **At the cut card**: once three quarters of the shoe has been dealt, as casinos do.
