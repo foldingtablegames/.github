@@ -4,23 +4,34 @@ summary: Staging branches, release candidates, the rc site and final releases.
 order: 65
 group: Project
 ---
-Folding Table ([foldingtablegames/cards](https://github.com/foldingtablegames/cards)) ships through one staging branch per version. Release candidates from that branch are deployed to [rc.foldingtable.cards](https://rc.foldingtable.cards) for testing, and only a finished candidate is merged into `main` as a release.
+Folding Table ([foldingtablegames/cards](https://github.com/foldingtablegames/cards)) is built on one development branch per upcoming version and ships through one staging branch per version. Release candidates from that branch are deployed to [rc.foldingtable.cards](https://rc.foldingtable.cards) for testing, and only a finished candidate is merged into `main` as a release.
 
 ## Branches
 | Branch | What it holds | Who merges into it |
 | --- | --- | --- |
 | `main` | Released code only. Every commit on `main` is a release. | A pull request from the staging branch, once a candidate is approved |
-| `staging/vX.Y.Z` | Everything going into the next version, `X.Y.Z` | Pull requests for features and fixes |
-| Your work branch | One change, usually for one issue | You |
+| `staging/vX.Y.Z` | The version being tested as release candidates | A pull request from `develop/vX.Y.Z`, then fixes found in candidates |
+| `develop/vX.Y.Z` | Everything built so far for version `X.Y.Z`; its issues are in the `vX.Y.Z` [milestone](https://github.com/foldingtablegames/cards/milestones) | Pull requests from work branches |
+| `develop/vX.Y.Z-<feature>` | One change, usually for one issue | You |
 
-- **Open your pull request against the open `staging/vX.Y.Z` branch**, never against `main`. That includes `claude/project-thread-…` branches. There is one staging branch open at a time; it is listed on the repository's Branches page.
-- Name work branches after their issue where you can, for example `fix/43-clipped-buttons`.
+- **Open your pull request against the version's `develop/vX.Y.Z` branch**, never against `main`. That includes `claude/project-thread-…` branches. Several develop branches can be open at once, one per upcoming version; the issue's milestone says which one to use.
+- Name work branches `develop/vX.Y.Z-<feature>`, for example `develop/v0.5.0-pyramid`. Git can't hold `develop/v0.5.0/pyramid` beside a branch named `develop/v0.5.0`, so the feature name follows a hyphen.
+- There is one staging branch open at a time; it is listed on the repository's Branches page.
 - Merge into `main` with a merge commit (not squash or rebase), so the candidate's tag stays in `main`'s history.
 
 ## Version numbers
 Versions follow [semantic versioning](https://semver.org). While the version is below 1.0, a release with new games or features bumps the minor number (`0.2.0`), and a release with only fixes bumps the patch number (`0.2.1`).
 
 The version lives in `VERSION` at the root of the repository, and in `app/pubspec.yaml` as `X.Y.Z+1`. On a staging branch both must name that branch's version before its first release candidate. Pull requests into a staging branch warn while they don't match.
+
+## From develop to staging
+When a version is ready for testing:
+
+1. Make sure `staging/vX.Y.Z` exists. The Release workflow opens `staging/vX.Y.(Z+1)` after each release; rename it on the Branches page if the next version is a minor or major release.
+2. Open a pull request from `develop/vX.Y.Z` into `staging/vX.Y.Z`, and bump `VERSION` and `app/pubspec.yaml` to `X.Y.Z` in it if they don't already say so.
+3. Once it is merged, tag `vX.Y.Z-rc0` as below. From then on, fixes go into `staging/vX.Y.Z` directly, by pull request.
+
+After each release, merge `main` into the develop branches that are still open, so later versions build on what shipped.
 
 ## Release candidates
 A release candidate is a tag on a commit of the staging branch:
