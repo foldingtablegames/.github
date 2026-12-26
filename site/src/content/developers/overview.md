@@ -36,11 +36,11 @@ Games that share mechanics share a base class:
 
 | Base | File | Games |
 | --- | --- | --- |
-| `TrickGame` (+ `Partnerships`, `TrickBot`) | `trick.dart` | Spades, Bridge, Euchre, Oh Hell, Whist, Pinochle |
+| `TrickGame` (+ `Partnerships`, `TrickBot`) | `trick.dart` | Spades, Bridge, Euchre, Oh Hell, Whist, Pinochle, Hearts |
 | `RummyGame` (tap-to-select melds) | `meld.dart` | Rummy, Rummy 500 |
 | `SolitaireGame` | `solitaire.dart` | Klondike, FreeCell, Spider |
 
-Hearts predates `TrickGame` and keeps its own trick logic. Canasta, Kings Corner, Cribbage and the shedding games stand alone.
+Hearts uses `TrickGame` with the pass in place of an auction, and keeps its own computer player, since it plays to avoid points rather than to win or duck tricks. Canasta, Kings Corner, Cribbage and the shedding games stand alone.
 
 ## Open-source engines where the rules are deep
 Texas Hold'em uses [`card_table_engine`](https://pub.dev/packages/card_table_engine) (MIT) for betting, side pots, showdowns, the hand evaluator and its Monte Carlo hand strength estimate. Ratings use TrueSkill from [`matchmaker`](https://pub.dev/packages/matchmaker) (MIT), which handles one-on-one, free-for-all and partnership games alike.
